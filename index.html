@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- saved from url=(0057)https://reallityfades-hub.github.io/cdr-decision-checker/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Disability Review (CDR) Decision Checker</title>
   <style>
     :root {
@@ -303,6 +303,31 @@
       margin-bottom: 0.25rem;
     }
 
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .summary-pill {
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .summary-pill.high { background: var(--flag-high-bg); border-color: var(--flag-high-border); color: var(--flag-high-text); }
+    .summary-pill.med { background: var(--flag-med-bg); border-color: var(--flag-med-border); color: var(--flag-med-text); }
+    .summary-pill.ok { background: var(--flag-ok-bg); border-color: var(--flag-ok-border); color: var(--flag-ok-text); }
+    .copy-status {
+      align-self: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--flag-ok-text);
+    }
+
     .flag-body {
       color: #1e293b;
       font-size: 0.94rem;
@@ -343,7 +368,7 @@
       <h1>Social Security Disability Review (CDR) Checker</h1>
       <p>Plain-English Guide to Spot Mistakes &amp; Missing Forms in Your Disability Review Decision</p>
     </div>
-    <a class="kofi-btn" href="https://ko-fi.com/perfectfifths" target="_blank" rel="noopener">Support on Ko-fi</a>
+    <a class="kofi-btn" href="https://ko-fi.com/perfectfifths" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a>
   </div>
 </header>
 
@@ -351,7 +376,7 @@
 
   <div class="intro-card">
     <h2>Check Your 8-Step Continuing Disability Review (CDR) Decision</h2>
-    <p>When Social Security reviews your case to decide if your disability checks should continue, they must follow an 8-step sequence (<strong>20 CFR &sect; 404.1594</strong> &amp; <strong>POMS DI 28005.005</strong>). Answer each section below using your decision letter or Disability Determination Explanation (DDE) to spot procedural errors, missing forms, or unsupported claims of medical improvement.</p>
+    <p>When Social Security reviews your case to decide if your disability checks should continue, they must follow an 8-step sequence (<strong>20 CFR § 404.1594</strong> &amp; <strong>POMS DI 28005.005</strong>). Answer each section below using your decision letter or Disability Determination Explanation (DDE) to spot procedural errors, missing forms, or unsupported claims of medical improvement.</p>
 
     <details class="dict">
       <summary>Quick Plain-English Dictionary (Tap to expand Social Security &amp; DDE terms)</summary>
@@ -364,6 +389,36 @@
         <div class="dict-item"><strong>Flexible Steps (POMS DI 28005.005C):</strong> DDS is allowed to skip steps <em>only</em> to speed up an approval (continuance). They can <strong>never</strong> skip steps to stop benefits.</div>
       </div>
     </details>
+    <div class="field-group" style="margin-top:0.85rem;">
+      <label class="field-label" for="programType">Program / Review Type</label>
+      <select id="programType">
+        <option value="ssdi_cdr" selected>Title II (SSDI) — 8-Step CDR (20 CFR § 404.1594)</option>
+        <option value="ssi_adult">Title XVI (SSI Adult) — 7-Step CDR (20 CFR § 416.994)</option>
+        <option value="ssi_child">Title XVI (SSI Child) — MIE / Functional Equivalence</option>
+        <option value="age_18">Age-18 Redetermination (Initial 5-Step Rules)</option>
+      </select>
+    </div>
+
+    <details class="dict" style="margin-top:0.65rem;">
+      <summary>Appeal Forms &amp; Benefit Continuation Checklist (CDR Cessation)</summary>
+      <div class="dict-grid">
+        <div class="dict-item"><strong>SSA-789:</strong> Request for Reconsideration &mdash; Disability Cessation Right to Appear (used for Title II / SSDI medical cessation appeals; also note Disability Hearing Officer [DHO] review options).</div>
+        <div class="dict-item"><strong>SSA-561-U2:</strong> Request for Reconsideration (often used for Title XVI / SSI or non-medical appeals where applicable; confirm form instructions on your notice).</div>
+        <div class="dict-item"><strong>SSA-3441-BK:</strong> Disability Report &mdash; Appeal (updates medical conditions, providers, tests, and daily functioning since the review).</div>
+        <div class="dict-item"><strong>SSA-827:</strong> Authorization to Disclose Information to SSA (required for new/updated medical releases).</div>
+        <div class="dict-item"><strong>Benefit Continuation (10-Day Election):</strong> Request continuation of payments during appeal within the notice window (typically 10 days from receipt; verify exact deadline on your letter).</div>
+        <div class="dict-item"><strong>File / eFolder Request:</strong> Ask for your DDE, FOFAE, CPD comparison, and Form SSA-416-UF so you can verify what DDS actually reviewed.</div>
+      </div>
+    </details>
+
+    <details class="dict" style="margin-top:0.65rem;">
+      <summary>Quick Reference: SGA &amp; TWP Thresholds (2026 / 2027)</summary>
+      <div class="dict-grid">
+        <div class="dict-item"><strong>2026:</strong> TWP $1,210/mo &bull; Non-Blind SGA $1,690/mo &bull; Blind SGA (Title II) $2,830/mo</div>
+        <div class="dict-item"><strong>2027:</strong> TWP $1,270/mo &bull; Non-Blind SGA $1,770/mo &bull; Blind SGA (Title II) $2,950/mo</div>
+      </div>
+    </details>
+
   </div>
 
   <!-- OVERALL OUTCOME & FLEXIBLE STEPS -->
@@ -371,15 +426,15 @@
     <h3>Outcome &amp; POMS "Flexible Steps" Check</h3>
     <span class="rule-badge">Rule: POMS DI 28005.005C (Flexible Steps) &amp; DI 28010.050</span>
     <div class="callout-box">
-      <strong>POMS Flexible Step Rule:</strong> State agencies (DDS) can skip steps (such as skipping Step 2 Listings to find "No Medical Improvement" at Step 3, or skipping Steps 3&ndash;4 straight to Grid Rules at Step 8) <strong>ONLY when continuing your benefits</strong>. If they stopped your benefits, skipping required steps or comparisons is a policy violation.
+      <strong>POMS Flexible Step Rule:</strong> State agencies (DDS) can skip steps (such as skipping Step 2 Listings to find "No Medical Improvement" at Step 3, or skipping Steps 3–4 straight to Grid Rules at Step 8) <strong>ONLY when continuing your benefits</strong>. If they stopped your benefits, skipping required steps or comparisons is a policy violation.
     </div>
     <div class="field-group">
       <label class="field-label" for="overallOutcome">What was the final decision in your review?</label>
       <select id="overallOutcome">
         <option value="cessation">Stopped / Terminated Benefits (Cessation)</option>
-        <option value="continuance_nomi">Continued Benefits &mdash; Found No Medical Improvement (Skipped Step 2 Listing check)</option>
-        <option value="continuance_listing">Continued Benefits &mdash; Met/Equaled a Listing at Step 2 (Skipped CPD Side-by-Side)</option>
-        <option value="continuance_voc">Continued Benefits &mdash; Approved at Steps 6&ndash;8 / Grid Rules (Skipped Steps 3&ndash;4 MIRS)</option>
+        <option value="continuance_nomi">Continued Benefits — Found No Medical Improvement (Skipped Step 2 Listing check)</option>
+        <option value="continuance_listing">Continued Benefits — Met/Equaled a Listing at Step 2 (Skipped CPD Side-by-Side)</option>
+        <option value="continuance_voc">Continued Benefits — Approved at Steps 6–8 / Grid Rules (Skipped Steps 3–4 MIRS)</option>
       </select>
     </div>
   </div>
@@ -387,7 +442,7 @@
   <!-- STEP 1 -->
   <div class="step-card">
     <h3>Step 1: Are You Currently Working Above the Monthly Income Limit?</h3>
-    <span class="rule-badge">Rule: 20 CFR &sect; 404.1594(f)(1)</span>
+    <span class="rule-badge">Rule: 20 CFR § 404.1594(f)(1)</span>
     <div class="field-group">
       <label class="field-label" for="step1Decision">What did the decision say about your work?</label>
       <select id="step1Decision">
@@ -410,14 +465,14 @@
   <!-- STEP 2 -->
   <div class="step-card">
     <h3>Step 2: Do Your Conditions Meet Social Security's Official Medical Listing?</h3>
-    <span class="rule-badge">Rule: 20 CFR &sect; 404.1594(f)(2) &amp; POMS DI 28005.005C.1</span>
+    <span class="rule-badge">Rule: 20 CFR § 404.1594(f)(2) &amp; POMS DI 28005.005C.1</span>
     <div class="field-group">
       <label class="field-label" for="step2Decision">What did the decision say at Step 2?</label>
       <select id="step2Decision">
         <option value="not_met">Said I do not meet or equal a Listing (Move to Step 3)</option>
         <option value="skipped_continuance">Skipped Step 2 to find No Medical Improvement at Step 3 (Valid Flexible Step for Continuance)</option>
         <option value="skipped_cessation">Skipped Step 2 completely even though they stopped my benefits</option>
-        <option value="met">Said I meet or equal a Listing (Benefits Continue &mdash; no CPD comparison needed per DI 28010.050A)</option>
+        <option value="met">Said I meet or equal a Listing (Benefits Continue — no CPD comparison needed per DI 28010.050A)</option>
       </select>
     </div>
     <div class="field-group">
@@ -433,13 +488,13 @@
   <!-- STEP 3 -->
   <div class="step-card">
     <h3>Step 3: Has Your Original Health Condition Medically Improved?</h3>
-    <span class="rule-badge">Rule: 20 CFR &sect; 404.1594(b)(1) &amp; POMS DI 28010.015 / DI 28010.050</span>
+    <span class="rule-badge">Rule: 20 CFR § 404.1594(b)(1) &amp; POMS DI 28010.015 / DI 28010.050</span>
     <div class="field-group">
       <label class="field-label" for="step3Decision">Did they claim your original health condition improved?</label>
       <select id="step3Decision">
-        <option value="yes_mi">Yes &mdash; They claimed "Medical Improvement" occurred (Move to Step 4)</option>
-        <option value="no_mi">No &mdash; They agreed there was NO Medical Improvement (Move to Step 5)</option>
-        <option value="skipped_continuance">Skipped Steps 3&ndash;4 to continue benefits at Steps 6&ndash;8 (Valid Flexible Step)</option>
+        <option value="yes_mi">Yes — They claimed "Medical Improvement" occurred (Move to Step 4)</option>
+        <option value="no_mi">No — They agreed there was NO Medical Improvement (Move to Step 5)</option>
+        <option value="skipped_continuance">Skipped Steps 3–4 to continue benefits at Steps 6–8 (Valid Flexible Step)</option>
         <option value="skipped_cessation">Skipped Step 3 completely even though they stopped my benefits</option>
       </select>
     </div>
@@ -458,13 +513,13 @@
   <!-- STEP 4 -->
   <div class="step-card">
     <h3>Step 4: Did That Medical Improvement Increase Your Ability to Work?</h3>
-    <span class="rule-badge">Rule: 20 CFR &sect; 404.1594(b)(2)&ndash;(4) &amp; POMS DI 28015.050 / DI 28015.300</span>
+    <span class="rule-badge">Rule: 20 CFR § 404.1594(b)(2)–(4) &amp; POMS DI 28015.050 / DI 28015.300</span>
     <div class="field-group">
       <label class="field-label" for="step4Decision">What did they decide at Step 4?</label>
       <select id="step4Decision">
-        <option value="related">Claimed improvement increased my ability to work (Skips Step 5 &rarr; Step 6)</option>
+        <option value="related">Claimed improvement increased my ability to work (Skips Step 5 → Step 6)</option>
         <option value="not_related">Said improvement did NOT increase my ability to work (Move to Step 5)</option>
-        <option value="na">Not applicable &mdash; Found NO improvement at Step 3 or used Flexible Step</option>
+        <option value="na">Not applicable — Found NO improvement at Step 3 or used Flexible Step</option>
       </select>
     </div>
     <div class="field-group">
@@ -494,27 +549,27 @@
   <!-- STEP 5 -->
   <div class="step-card">
     <h3>Step 5: Rare Exceptions (Only Checked If You Did NOT Improve)</h3>
-    <span class="rule-badge">Rule: 20 CFR &sect; 404.1594(d)&ndash;(e)</span>
+    <span class="rule-badge">Rule: 20 CFR § 404.1594(d)–(e)</span>
     <div class="callout-box">
       <strong>Why this step is huge:</strong> If Social Security agreed you had <em>no medical improvement</em> at Step 3 (or agreed improvement didn't increase your ability to work at Step 4), <strong>your benefits MUST continue</strong> unless one of these rare exceptions applies.
     </div>
     <div class="field-group">
       <label class="field-label" for="step5Decision">Did Social Security say one of these exceptions applies to you?</label>
       <select id="step5Decision">
-        <option value="skipped">Skipped &mdash; They claimed I improved AND can work more (went straight to Step 6)</option>
+        <option value="skipped">Skipped — They claimed I improved AND can work more (went straight to Step 6)</option>
         <option value="none_continue">None of these exceptions apply (Benefits MUST continue at Step 5)</option>
-        <option value="group1_tx">Yes &mdash; New medical treatment or vocational rehab restored my ability to work</option>
-        <option value="group1_err">Yes &mdash; New diagnostic tests show less disability, or prior approval was a clear mistake</option>
-        <option value="group2_coop">Yes &mdash; Accused of failing to cooperate, missing an exam, or cannot be located</option>
-        <option value="group2_rx">Yes &mdash; Accused of refusing doctor-prescribed treatment without a good reason</option>
+        <option value="group1_tx">Yes — New medical treatment or vocational rehab restored my ability to work</option>
+        <option value="group1_err">Yes — New diagnostic tests show less disability, or prior approval was a clear mistake</option>
+        <option value="group2_coop">Yes — Accused of failing to cooperate, missing an exam, or cannot be located</option>
+        <option value="group2_rx">Yes — Accused of refusing doctor-prescribed treatment without a good reason</option>
       </select>
     </div>
     <div class="field-group">
       <label class="field-label" for="step5Rules">If they used an exception, did they follow the rules?</label>
       <select id="step5Rules">
         <option value="na">Not applicable (No exception used)</option>
-        <option value="proper">Yes &mdash; They gave written warning and documented clear proof</option>
-        <option value="improper">No &mdash; They didn't prove it, ignored my good reason, or the treatment wasn't prescribed by my doctor</option>
+        <option value="proper">Yes — They gave written warning and documented clear proof</option>
+        <option value="improper">No — They didn't prove it, ignored my good reason, or the treatment wasn't prescribed by my doctor</option>
       </select>
     </div>
   </div>
@@ -522,19 +577,19 @@
   <!-- STEP 6 -->
   <div class="step-card">
     <h3>Step 6: Do All Your Current Health Issues Significantly Limit You?</h3>
-    <span class="rule-badge">Rule: 20 CFR &sect; 404.1594(f)(6)</span>
+    <span class="rule-badge">Rule: 20 CFR § 404.1594(f)(6)</span>
     <div class="field-group">
       <label class="field-label" for="step6Decision">What did they decide at Step 6?</label>
       <select id="step6Decision">
         <option value="severe">Agreed my current conditions are "severe" (Move to Step 7)</option>
         <option value="not_severe">Stopped benefits at Step 6 by calling my conditions "not severe"</option>
-        <option value="na">Not applicable &mdash; Decision already ended at an earlier step</option>
+        <option value="na">Not applicable — Decision already ended at an earlier step</option>
       </select>
     </div>
     <div class="field-group">
       <label class="field-label" for="step6Review">Did they consider everything together?</label>
       <select id="step6Review">
-        <option value="proper">Yes &mdash; Considered all physical and mental conditions together</option>
+        <option value="proper">Yes — Considered all physical and mental conditions together</option>
         <option value="wrong_nonsev">Called my conditions "not severe" even though they clearly limit daily work tasks</option>
         <option value="ignored_new">Ignored new health conditions that started after my original approval</option>
       </select>
@@ -544,13 +599,13 @@
   <!-- STEP 7 -->
   <div class="step-card">
     <h3>Step 7: Your Current Work Limits (RFC) &amp; Past Jobs</h3>
-    <span class="rule-badge">Rule: 20 CFR &sect; 404.1594(f)(7)</span>
+    <span class="rule-badge">Rule: 20 CFR § 404.1594(f)(7)</span>
     <div class="field-group">
       <label class="field-label" for="step7Decision">What did they decide about your past jobs?</label>
       <select id="step7Decision">
-        <option value="cannot_prw">Cannot do past jobs / Had no qualifying jobs in the last 5 years (Move to Step 8)</option>
+        <option value="cannot_prw">Cannot do past jobs / No SGA-level PRW in last 5 years (SSR 24-2p; Move to Step 8)</option>
         <option value="can_prw">Stopped benefits at Step 7 claiming I can return to a past job</option>
-        <option value="na">Not applicable &mdash; Decision already ended earlier</option>
+        <option value="na">Not applicable — Decision already ended earlier</option>
       </select>
     </div>
     <div class="field-group">
@@ -565,19 +620,19 @@
       <label class="field-label">Check any real-world limits in your medical records that Social Security left out or downplayed:</label>
       <div class="checkbox-grid">
         <label class="check-item">
-          <input type="checkbox" id="limDevice" />
+          <input type="checkbox" id="limDevice">
           <span><strong>Wheelchair, Walker, or Cane:</strong> I medically need a wheelchair, walker, or cane, yet they rated me for standing/walking jobs.</span>
         </label>
         <label class="check-item">
-          <input type="checkbox" id="limFatigue" />
+          <input type="checkbox" id="limFatigue">
           <span><strong>Heart, Fatigue, or Stamina Limits:</strong> I need extra rest breaks, to elevate my legs, or to avoid physical strain/lifting.</span>
         </label>
         <label class="check-item">
-          <input type="checkbox" id="limMental" />
+          <input type="checkbox" id="limMental">
           <span><strong>Focus, Stress, or Attendance Limits:</strong> Trouble concentrating, handling work stress, being around people, or missing 2+ days a month.</span>
         </label>
         <label class="check-item">
-          <input type="checkbox" id="limPostural" />
+          <input type="checkbox" id="limPostural">
           <span><strong>Bending, Reaching, Hands, or Safety Hazards:</strong> Trouble using my hands/fingers, reaching overhead, stooping, or working near heights/machinery.</span>
         </label>
       </div>
@@ -587,20 +642,20 @@
   <!-- STEP 8 -->
   <div class="step-card">
     <h3>Step 8: Could You Adjust to Any Other Work? (Age &amp; Grid Rules)</h3>
-    <span class="rule-badge">Rule: 20 CFR &sect; 404.1594(f)(8)</span>
+    <span class="rule-badge">Rule: 20 CFR § 404.1594(f)(8)</span>
     <div class="field-group">
       <label class="field-label" for="step8Decision">What was their final decision at Step 8?</label>
       <select id="step8Decision">
         <option value="other_work">Stopped benefits claiming I can do other jobs</option>
         <option value="no_work">Continued benefits (Found no other work I can do)</option>
-        <option value="na">Not applicable &mdash; Decision already ended earlier</option>
+        <option value="na">Not applicable — Decision already ended earlier</option>
       </select>
     </div>
     <div class="field-group">
       <label class="field-label" for="ageGrid">Your Age &amp; Background at the Time of Review</label>
       <select id="ageGrid">
         <option value="under50">Under Age 50</option>
-        <option value="50_54">Age 50&ndash;54 (High school grad or less, no transferable job skills)</option>
+        <option value="50_54">Age 50–54 (High school grad or less, no transferable job skills)</option>
         <option value="55_plus">Age 55 or Older (High school grad or less, no transferable job skills)</option>
         <option value="55_no_hs">Age 55 or Older, did not finish high school, and NO past work in last 5 years</option>
       </select>
@@ -614,23 +669,23 @@
     <p style="font-size: 0.94rem; color: var(--muted);">If you have your internal <strong>Disability Determination Explanation (DDE)</strong> from your Social Security file, check any missing or incomplete sections below:</p>
     <div class="checkbox-grid">
       <label class="check-item">
-        <input type="checkbox" id="ddeNoSideBySide" />
+        <input type="checkbox" id="ddeNoSideBySide">
         <span><strong>Missing or Blank CPD Side-by-Side Comparison:</strong> The DDE does not pair specific CPD symptoms, signs, and lab findings against current exam/lab findings (or only copies a short SSA-831 code summary).</span>
       </label>
       <label class="check-item">
-        <input type="checkbox" id="ddeSparseFofae" />
+        <input type="checkbox" id="ddeSparseFofae">
         <span><strong>Sparse or Boilerplate FOFAE Narrative:</strong> The Findings of Fact and Analysis of Evidence (FOFAE) merely states "medical improvement occurred" without explaining <em>how</em> and <em>why</em> the clinical findings improved.</span>
       </label>
       <label class="check-item">
-        <input type="checkbox" id="ddeSparse416" />
+        <input type="checkbox" id="ddeSparse416">
         <span><strong>Missing or Sparse Form SSA-416-UF:</strong> Missing medical consultant evaluation of the <em>prior CPD Listing</em> at Step 4 (if originally approved by a Listing) or missing rationale for calling an impairment "not severe."</span>
       </label>
       <label class="check-item">
-        <input type="checkbox" id="ddeMissingMirsRfc" />
+        <input type="checkbox" id="ddeMissingMirsRfc">
         <span><strong>Missing MIRS RFC vs. Current RFC Separation:</strong> Approved originally via work limits (not a Listing), yet the DDE only has one RFC instead of a separate MIRS RFC (CPD conditions only) and Current RFC (all conditions).</span>
       </label>
       <label class="check-item">
-        <input type="checkbox" id="ddeMissingRecords" />
+        <input type="checkbox" id="ddeMissingRecords">
         <span><strong>Missing Treating Records / Cherry-Picked Exam:</strong> DDS failed to request records from treating providers listed on Form SSA-454 or relied on one snapshot exam while ignoring longitudinal flare-ups.</span>
       </label>
     </div>
@@ -655,6 +710,7 @@
 
     <div class="btn-row">
       <button type="button" class="primary-btn" onclick="runAudit()">Check Decision &amp; Analyze Records</button>
+      <button type="button" class="secondary-btn" onclick="loadSampleDde()">Load Sample DDE</button>
       <button type="button" class="secondary-btn" onclick="clearForm()">Clear Form</button>
     </div>
   </div>
@@ -663,9 +719,11 @@
   <div class="results-card" id="resultsCard">
     <h2>Your CDR Decision Error &amp; Appeal Checklist</h2>
     <p style="font-size: 0.94rem; color: var(--muted);">Review any flagged policy violations, DDE defects, and medical record patterns below. You can copy or print these notes to help prepare your appeal (Request for Reconsideration or Hearing before an Administrative Law Judge).</p>
+    <div class="summary-bar" id="summaryBar"></div>
     <div id="flagsContainer"></div>
     <div class="btn-row">
-      <button type="button" class="primary-btn" onclick="copyNotes()">Copy Notes</button>
+      <button type="button" class="primary-btn" id="copyBtn" onclick="copyNotes()">Copy Notes</button>
+      <span class="copy-status" id="copyStatus" aria-live="polite"></span>
       <button type="button" class="secondary-btn" onclick="window.print()">Print / Save PDF</button>
     </div>
   </div>
@@ -673,8 +731,8 @@
 </main>
 
 <footer>
-  <div>Educational self-help tool based on Social Security rules (20 CFR &sect; 404.1594 &amp; POMS DI 28005&ndash;28015). Not legal advice. Always verify exact dates and records in your official Social Security file.</div>
-  <div style="margin-top: 0.4rem;">Built for the disability community &bull; <a href="https://ko-fi.com/perfectfifths" target="_blank" rel="noopener">Support this free tool on Ko-fi</a></div>
+  <div>Educational self-help tool based on Social Security rules (20 CFR § 404.1594 &amp; POMS DI 28005–28015). Not legal advice. Always verify exact dates and records in your official Social Security file.</div>
+  <div style="margin-top: 0.4rem;">Built for the disability community • <a href="https://ko-fi.com/perfectfifths" target="_blank" rel="noopener noreferrer">Support this free tool on Ko-fi</a></div>
   <div style="margin-top: 0.5rem; font-size: 0.8rem;">This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.</div>
 </footer>
 
@@ -688,8 +746,17 @@
 
   function runAudit() {
     const container = document.getElementById('flagsContainer');
+    const summaryBar = document.getElementById('summaryBar');
     container.innerHTML = '';
+    summaryBar.innerHTML = '';
 
+    const counts = { high: 0, med: 0, ok: 0 };
+    const pushFlag = (level, title, body) => {
+      counts[level] = (counts[level] || 0) + 1;
+      addFlag(container, level, title, body);
+    };
+
+    const programType = document.getElementById('programType').value;
     const outcome = document.getElementById('overallOutcome').value;
     const isCessation = outcome === 'cessation';
 
@@ -725,33 +792,41 @@
     const cpdText = document.getElementById('cpdText').value.trim();
     const curText = document.getElementById('currentText').value.trim();
 
-    let flagCount = 0;
+    // Program routing context
+    if (programType === 'ssi_adult') {
+      pushFlag('med', 'Title XVI (SSI Adult) — 7-Step CDR Rules (20 CFR &sect; 416.994)',
+        'SSI adult CDRs omit Step 1 SGA work cessation (1619 rules apply instead) and evaluate MIRS across 7 steps. Verify any work-related action separately from medical cessation.');
+    } else if (programType === 'ssi_child') {
+      pushFlag('med', 'Title XVI (SSI Child) — MIE / Functional Equivalence Check',
+        'Child CDRs use Medical Improvement Not Expected (MIE) and domain-level functioning rather than adult RFC/Grid rules.');
+    } else if (programType === 'age_18') {
+      pushFlag('med', 'Age-18 Redetermination — Initial Adult Rules Apply',
+        'Age-18 redeterminations are evaluated under initial disability rules (no MIRS/CPD comparison required). Double-check any MIRS/CPD citations in the DDE.');
+    }
+
+    if (isCessation) {
+      pushFlag('med', 'Cessation Timing &amp; 10-Day Continuation Reminder (POMS DI 28005.205)',
+        'Confirm the cessation month and whether you requested benefit continuation during appeal (generally within 10 days of receiving the notice).');
+    }
 
     // 1. Flexible Steps vs Illegal Skipping
     if (!isCessation) {
-      addFlag(
-        container,
+      pushFlag(
         'ok',
         'Valid POMS Flexible Step Path (POMS DI 28005.005C)',
         'Because your benefits were continued, Social Security is allowed to use flexible steps (such as skipping Step 2 Listings to find No Medical Improvement at Step 3, skipping a CPD side-by-side when you meet a current Listing at Step 2, or skipping Steps 3&ndash;4 to continue benefits under Grid Rules).'
       );
-    } else {
-      if (s2Dec === 'skipped_cessation' || s3Dec === 'skipped_cessation') {
-        flagCount++;
-        addFlag(
-          container,
-          'high',
-          'Illegal Step-Skipping in a Cessation Decision (POMS DI 28005.005C)',
-          'Flexible steps are ONLY allowed to continue benefits. Social Security cannot skip Step 2 (Listings) or Step 3 (Medical Improvement) when terminating benefits.'
-        );
-      }
+    } else if (s2Dec === 'skipped_cessation' || s3Dec === 'skipped_cessation') {
+      pushFlag(
+        'high',
+        'Illegal Step-Skipping in a Cessation Decision (POMS DI 28005.005C)',
+        'Flexible steps are ONLY allowed to continue benefits. Social Security cannot skip Step 2 (Listings) or Step 3 (Medical Improvement) when terminating benefits.'
+      );
     }
 
     // 2. Step 1 Errors
     if (s1Dec === 'stopped_sga' && (s1Det === 'uwa' || s1Det === 'subsidy')) {
-      flagCount++;
-      addFlag(
-        container,
+      pushFlag(
         'high',
         'Step 1 Work Rule Error (20 CFR &sect; 404.1594(f)(1))',
         s1Det === 'uwa'
@@ -762,128 +837,71 @@
 
     // 3. Step 2 Errors
     if (s2Rev === 'missed_dx' || s2Rev === 'no_combine') {
-      flagCount++;
-      addFlag(
-        container,
+      pushFlag(
         'high',
         'Step 2 Current Listing Evaluation Error (20 CFR &sect; 404.1594(f)(2))',
         'At Step 2, Social Security must evaluate ALL current impairments (including new diagnoses) and consider whether their combined effects medically equal a Listing.'
       );
     }
 
-    // 4. Step 3 Errors (Medical Improvement)
+    // 4. Step 3 Errors
     if (s3Comp === 'lost_cpd') {
-      flagCount++;
-      addFlag(
-        container,
-        'high',
-        'Missing Prior File (CPD) Without Proper Reconstruction (POMS DI 28035.020)',
-        'If your prior approval file was lost, Social Security must follow strict reconstruction rules before claiming Medical Improvement. Without the CPD baseline, MI cannot be legally established.'
-      );
+      pushFlag('high', 'Missing Prior File (CPD) Without Proper Reconstruction (POMS DI 28035.020)',
+        'If your prior approval file was lost, Social Security must follow strict reconstruction rules before claiming Medical Improvement. Without the CPD baseline, MI cannot be legally established.');
     }
     if (s3Comp === 'conclusory') {
-      flagCount++;
-      addFlag(
-        container,
-        'high',
-        'Unsupported "Conclusory" Medical Improvement Claim (20 CFR &sect; 404.1594(b)(1))',
-        'Social Security cannot simply state that medical improvement occurred. They must cite specific improvements in symptoms, signs, or laboratory findings present at your Comparison Point Decision (CPD).'
-      );
+      pushFlag('high', 'Unsupported "Conclusory" Medical Improvement Claim (20 CFR &sect; 404.1594(b)(1))',
+        'Social Security cannot simply state that medical improvement occurred. They must cite specific improvements in symptoms, signs, or laboratory findings present at your Comparison Point Decision (CPD).');
     }
     if (s3Comp === 'soj') {
-      flagCount++;
-      addFlag(
-        container,
-        'high',
-        'Prohibited Substitution of Judgment / "False MI" (POMS DI 28005.007)',
-        'When clinical signs, imaging, and lab findings are essentially unchanged since your last approval, a new DDS reviewer is strictly prohibited from re-rating the same findings as less severe and calling it Medical Improvement.'
-      );
+      pushFlag('high', 'Prohibited Substitution of Judgment / "False MI" (POMS DI 28005.007)',
+        'When clinical signs, imaging, and lab findings are essentially unchanged since your last approval, a new DDS reviewer is strictly prohibited from re-rating the same findings as less severe and calling it Medical Improvement.');
     }
     if (s3Comp === 'new_cond') {
-      flagCount++;
-      addFlag(
-        container,
-        'high',
-        'Wrong Condition Used for Medical Improvement (20 CFR &sect; 404.1594(b)(1))',
-        'Medical improvement must be shown in the specific impairment(s) present at your Comparison Point Decision (CPD)&mdash;not a separate condition.'
-      );
+      pushFlag('high', 'Wrong Condition Used for Medical Improvement (20 CFR &sect; 404.1594(b)(1))',
+        'Medical improvement must be shown in the specific impairment(s) present at your Comparison Point Decision (CPD)&mdash;not a separate condition.');
     }
 
-    // 5. Step 4 Errors (Related to Ability to Work)
+    // 5. Step 4 Errors
     if (s3Dec === 'yes_mi' && s4Dec === 'related' && cpdLvl === curLvl && cpdLvl !== 'listing' && cpdLvl !== 'unknown') {
-      flagCount++;
-      addFlag(
-        container,
-        'high',
-        'Step 4 Work Capacity (RFC) Did Not Actually Increase (20 CFR &sect; 404.1594(b)(3))',
-        'You selected the exact same work capacity level today as at your prior approval. Even if minor symptoms improved, MI is NOT related to your ability to work unless your MIRS RFC actually increased.'
-      );
+      pushFlag('high', 'Step 4 Work Capacity (RFC) Did Not Actually Increase (20 CFR &sect; 404.1594(b)(3))',
+        'You selected the exact same work capacity level today as at your prior approval. Even if minor symptoms improved, MI is NOT related to your ability to work unless your MIRS RFC actually increased.');
     }
     if (cpdLvl === 'listing' && s4Dec === 'related' && ddeSparse416) {
-      flagCount++;
-      addFlag(
-        container,
-        'high',
-        'Prior Listing Not Properly Re-Evaluated at Step 4 (POMS DI 28015.050)',
-        'Because your prior approval was based on meeting/equaling a Listing, DDS must evaluate whether your CPD impairment still meets or equals that PRIOR Listing (even if the Listing was later revised or deleted) before moving past Step 4.'
-      );
+      pushFlag('high', 'Prior Listing Not Properly Re-Evaluated at Step 4 (POMS DI 28015.050)',
+        'Because your prior approval was based on meeting/equaling a Listing, DDS must evaluate whether your CPD impairment still meets or equals that PRIOR Listing (even if the Listing was later revised or deleted) before moving past Step 4.');
     }
 
-    // 6. Step 5 Errors (Exceptions)
+    // 6. Step 5 Errors
     if ((s3Dec === 'no_mi' || s4Dec === 'not_related') && s5Dec === 'none_continue' && isCessation) {
-      flagCount++;
-      addFlag(
-        container,
-        'high',
-        'Mandatory Continuance Violated at Step 5 (20 CFR &sect; 404.1594(f)(5))',
-        'When there is NO medical improvement (or improvement did not increase your ability to work) and no Group I or Group II exception applies, Social Security MUST continue your benefits at Step 5.'
-      );
+      pushFlag('high', 'Mandatory Continuance Violated at Step 5 (20 CFR &sect; 404.1594(f)(5))',
+        'When there is NO medical improvement (or improvement did not increase your ability to work) and no Group I or Group II exception applies, Social Security MUST continue your benefits at Step 5.');
     }
     if (s5Rul === 'improper') {
-      flagCount++;
-      addFlag(
-        container,
-        'high',
-        'Improper Use of Step 5 Exception (20 CFR &sect; 404.1594(d)&ndash;(e))',
-        'Group I and Group II exceptions require strict proof, written notice/opportunity to comply, and consideration of good cause (such as inability to afford treatment or medical contraindications).'
-      );
+      pushFlag('high', 'Improper Use of Step 5 Exception (20 CFR &sect; 404.1594(d)&ndash;(e))',
+        'Group I and Group II exceptions require strict proof, written notice/opportunity to comply, and consideration of good cause (such as inability to afford treatment or medical contraindications).');
     }
 
     // 7. Step 6 Errors
     if (s6Dec === 'not_severe' || s6Rev === 'wrong_nonsev' || s6Rev === 'ignored_new') {
-      flagCount++;
-      addFlag(
-        container,
-        'high',
-        'Step 6 Combined Severity Error (20 CFR &sect; 404.1594(f)(6))',
-        'At Step 6, Social Security must evaluate ALL current impairments together (original + new). Calling impairments "not severe" is an error if they have more than a minimal effect on basic work activities.'
-      );
+      pushFlag('high', 'Step 6 Combined Severity Error (20 CFR &sect; 404.1594(f)(6))',
+        'At Step 6, Social Security must evaluate ALL current impairments together (original + new). Calling impairments "not severe" is an error if they have more than a minimal effect on basic work activities.');
     }
 
     // 8. Step 7 Errors
     if (s7Dec === 'can_prw' && s7Rev === 'old_job') {
-      flagCount++;
-      addFlag(
-        container,
-        'high',
-        'Step 7 Past Relevant Work Rule Error (20 CFR &sect; 404.1560(b)(1))',
-        'Under the updated 5-year lookback rule, jobs performed more than 5 years ago&mdash;or part-time jobs that did not reach SGA earnings&mdash;do not qualify as Past Relevant Work.'
-      );
+      pushFlag('high', 'Step 7 Past Relevant Work Rule Error (20 CFR &sect; 404.1560(b)(1) / SSR 24-2p)',
+        'Under the 5-year lookback rule, jobs performed more than 5 years ago&mdash;or work that did not reach SGA earnings / meet duration criteria&mdash;do not qualify as Past Relevant Work.');
     }
     if (s7Rev === 'ignored_dr' || limDevice || limFatigue || limMental || limPostural) {
-      flagCount++;
-      let omitted = [];
+      const omitted = [];
       if (s7Rev === 'ignored_dr') omitted.push('treating doctor opinions');
       if (limDevice) omitted.push('medically required assistive device (wheelchair/walker/cane)');
       if (limFatigue) omitted.push('fatigue/rest breaks/leg elevation');
       if (limMental) omitted.push('concentration/stress/attendance limits');
       if (limPostural) omitted.push('hand/postural/environmental limits');
-      addFlag(
-        container,
-        'high',
-        'Incomplete Residual Functional Capacity (RFC) at Step 7 (SSR 96-8p)',
-        'Your RFC must reflect all supported functional limitations in the record. Leaving out ' + omitted.join(', ') + ' invalidates the job findings at Steps 7 and 8.'
-      );
+      pushFlag('high', 'Incomplete Residual Functional Capacity (RFC) at Step 7 (SSR 96-8p)',
+        'Your RFC must reflect all supported functional limitations in the record. Leaving out ' + omitted.join(', ') + ' invalidates the job findings at Steps 7 and 8.');
     }
 
     // 9. Step 8 Grid Rule Errors
@@ -891,13 +909,8 @@
       if ((ageGrid === '50_54' && curLvl === 'sedentary') ||
           (ageGrid === '55_plus' && (curLvl === 'sedentary' || curLvl === 'light')) ||
           (ageGrid === '55_no_hs' && (curLvl === 'sedentary' || curLvl === 'light' || curLvl === 'medium'))) {
-        flagCount++;
-        addFlag(
-          container,
-          'high',
-          'Favorable Medical-Vocational "Grid Rule" Missed at Step 8 (20 CFR Part 404, Subpart P, App. 2)',
-          'Based on your age, education/skill profile, and assigned work level (' + curLvl.toUpperCase() + '), Social Security\'s Grid Rules direct a finding of DISABLED (Benefits Continue).'
-        );
+        pushFlag('high', 'Favorable Medical-Vocational "Grid Rule" Missed at Step 8 (20 CFR Part 404, Subpart P, App. 2)',
+          'Based on your age, education/skill profile, and assigned work level (' + curLvl.toUpperCase() + '), Social Security's Grid Rules direct a finding of DISABLED (Benefits Continue).');
       }
     }
 
@@ -905,113 +918,90 @@
     const suppressMirsDde = (outcome === 'continuance_listing' || outcome === 'continuance_voc');
     if (!suppressMirsDde) {
       if (ddeNoSideBySide) {
-        flagCount++;
-        addFlag(
-          container,
-          'high',
-          'DDE Underdevelopment: Missing/Inadequate CPD Side-by-Side Comparison (POMS DI 28010.050A)',
-          'The DDE must display a side-by-side comparison of specific symptoms, signs, and laboratory findings from the CPD against current evidence. Relying on a summary without clinical metrics violates POMS documentation standards.'
-        );
+        pushFlag('high', 'DDE Underdevelopment: Missing/Inadequate CPD Side-by-Side Comparison (POMS DI 28010.050A)',
+          'The DDE must display a side-by-side comparison of specific symptoms, signs, and laboratory findings from the CPD against current evidence.');
       }
       if (ddeSparseFofae) {
-        flagCount++;
-        addFlag(
-          container,
-          'high',
-          'DDE Underdevelopment: Sparse or Conclusory FOFAE Narrative (POMS DI 28010.050A)',
-          'The Findings of Fact and Analysis of Evidence (FOFAE) must bridge the medical records to the conclusion by explaining specifically how and why medical improvement occurred.'
-        );
+        pushFlag('high', 'DDE Underdevelopment: Sparse or Conclusory FOFAE Narrative (POMS DI 28010.050A)',
+          'The Findings of Fact and Analysis of Evidence (FOFAE) must bridge the medical records to the conclusion by explaining specifically how and why medical improvement occurred.');
       }
       if (ddeMissingMirsRfc) {
-        flagCount++;
-        addFlag(
-          container,
-          'high',
-          'DDE Underdevelopment: Missing MIRS RFC vs. Current RFC Separation (POMS DI 28015.300)',
-          'When the CPD was a medical-vocational allowance, DDS must complete a MIRS RFC (evaluating ONLY CPD impairments) to test Step 4 relatedness before completing a Current RFC (all impairments) at Step 6.'
-        );
+        pushFlag('high', 'DDE Underdevelopment: Missing MIRS RFC vs. Current RFC Separation (POMS DI 28015.300)',
+          'When the CPD was a medical-vocational allowance, DDS must complete a MIRS RFC (evaluating ONLY CPD impairments) to test Step 4 relatedness before completing a Current RFC (all impairments) at Step 6.');
       }
     }
     if (ddeSparse416) {
-      flagCount++;
-      addFlag(
-        container,
-        'high',
-        'DDE Underdevelopment: Missing or Sparse Form SSA-416-UF (POMS DI 28010.050A.2)',
-        'Form SSA-416-UF is required to document medical consultant evaluation of Listings (both current Listings at Step 2 and prior CPD Listings at Step 4) and non-severe impairment determinations.'
-      );
+      pushFlag('high', 'DDE Underdevelopment: Missing or Sparse Form SSA-416-UF (POMS DI 28010.050A.2)',
+        'Form SSA-416-UF is required to document medical consultant evaluation of Listings and non-severe impairment determinations.');
     }
     if (ddeMissingRecords) {
-      flagCount++;
-      addFlag(
-        container,
-        'high',
-        'DDE Underdevelopment: Incomplete Longitudinal Record Development (POMS DI 28005.005A.1)',
-        'DDS is required to obtain records from all treating sources identified on the SSA-454 and evaluate longitudinal severity rather than cherry-picking a single consultative exam.'
-      );
+      pushFlag('high', 'DDE Underdevelopment: Incomplete Longitudinal Record Development (POMS DI 28005.005A.1)',
+        'DDS is required to obtain records from all treating sources identified on the SSA-454 and evaluate longitudinal severity.');
     }
 
     // 11. Medical Record & DDE Text Analyzer
     if (cpdText || curText) {
-      analyzeMedicalTexts(container, cpdText, curText, () => { flagCount++; });
+      analyzeMedicalTexts(pushFlag, cpdText, curText);
     }
 
-    if (flagCount === 0 && isCessation) {
-      addFlag(
-        container,
-        'med',
-        'No Specific Procedural Box Checked &mdash; Double-Check Your Raw DDE &amp; Medical Records',
-        'Even if the decision letter looks standard on the surface, request your full electronic folder (eFolder / DDE) from Social Security to verify that your CPD records were actually compared side-by-side and that your treating doctors\' limits were included.'
-      );
+    const totalFlags = counts.high + counts.med + counts.ok;
+    if (totalFlags === 0 && isCessation) {
+      pushFlag('med', 'No Specific Procedural Box Checked &mdash; Double-Check Your Raw DDE &amp; Medical Records',
+        'Request your full electronic folder (eFolder / DDE) from Social Security to verify that your CPD records were compared side-by-side and that treating-source limits were included.');
     }
+
+    summaryBar.innerHTML = `
+      <span class="summary-pill high">High / Policy Risks: ${counts.high}</span>
+      <span class="summary-pill med">Review / Context: ${counts.med}</span>
+      <span class="summary-pill ok">Protective / Notes: ${counts.ok}</span>
+    `;
 
     const resultsCard = document.getElementById('resultsCard');
     resultsCard.style.display = 'block';
     resultsCard.scrollIntoView({ behavior: 'smooth' });
   }
 
-  function analyzeMedicalTexts(container, cpdRaw, curRaw, incrementFlag) {
+  function analyzeMedicalTexts(pushFlag, cpdRaw, curRaw) {
     const cpd = cpdRaw.toLowerCase();
     const cur = curRaw.toLowerCase();
 
     const miPatterns = [
-      { regex: /\b(normal range|within normal limits|wnl|normalized|resolved|resolution of|healed|no longer present)\b/g, label: 'Normalizing labs/signs or resolved clinical findings' },
-      { regex: /\b(5\/5 strength|full motor strength|full range of motion|full rom|negative straight leg|normal gait|ambulates independently|no assistive device)\b/g, label: 'Improved motor strength, ROM, or gait findings' },
-      { regex: /\b(well[- ]controlled|asymptomatic|much improved|significant improvement|marked improvement|remission)\b/g, label: 'Provider notes describing improvement, remission, or symptom control' },
-      { regex: /\b(discontinued|tapered off|off medications|no longer taking|stopped physical therapy|discharged from)\b/g, label: 'Treatment or medication de-escalation' }
+      { regex: / (normal range|within normal limits|wnl|normalized|resolved|resolution of|healed|no longer present) /gi, label: 'Normalizing labs/signs or resolved clinical findings' },
+      { regex: / (5\/5 strength|full motor strength|full range of motion|full rom|negative straight leg|normal gait|ambulates independently|no assistive device) /gi, label: 'Improved motor strength, ROM, or gait findings' },
+      { regex: / (well[- ]controlled|asymptomatic|much improved|significant improvement|marked improvement|remission) /gi, label: 'Provider notes describing improvement, remission, or symptom control' },
+      { regex: / (discontinued|tapered off|off medications|no longer taking|stopped physical therapy|discharged from) /gi, label: 'Treatment or medication de-escalation' }
     ];
 
-    let foundMiClues = [];
+    const foundMiClues = [];
     if (cur) {
       miPatterns.forEach(p => {
         const matches = cur.match(p.regex);
         if (matches) {
-          foundMiClues.push(`${p.label} ("${[...new Set(matches)].slice(0, 3).join('", "')}")`);
+          const unique = [...new Set(matches.map(m => m.toLowerCase()))].slice(0, 3);
+          foundMiClues.push(`${p.label} ("${unique.join('", "')}")`);
         }
       });
     }
 
-    const barrierMatch = cur.match(/\b(cannot afford|cost|insurance denied|no insurance|lost coverage|side effects|contraindicated|waiting list|appointment not available)\b/g);
+    const barrierMatch = cur.match(/ (cannot afford|cost|insurance denied|no insurance|lost coverage|side effects|contraindicated|waiting list|appointment not available) /gi);
 
     if (foundMiClues.length > 0) {
-      incrementFlag();
       let detail = 'Your current text contains phrases that DDS reviewers frequently cite as potential Medical Improvement (POMS DI 28010.015): <ul><li>' + foundMiClues.join('</li><li>') + '</li></ul>';
       if (barrierMatch) {
-        detail += '<strong>Important Counter-Evidence Detected:</strong> Your text also mentions access/medical barriers ("' + [...new Set(barrierMatch)].join('", "') + '"). Under SSR 16-3p and 20 CFR &sect; 404.1594(e)(4), gaps in treatment caused by cost, insurance denial, or side effects CANNOT be used to prove improvement or noncompliance.';
+        detail += '<strong>Important Counter-Evidence Detected:</strong> Access/medical barriers appeared ("' + [...new Set(barrierMatch.map(m => m.toLowerCase()))].join('", "') + '"). Under SSR 16-3p and 20 CFR &sect; 404.1594(e)(4), gaps caused by cost, insurance denial, or side effects CANNOT prove improvement or noncompliance.';
       } else {
         detail += '<strong>Action Tip:</strong> Check whether these notes reflect temporary fluctuation/remission (POMS DI 28010.115) or whether severe baseline deficits still prevent full-time work.';
       }
-      addFlag(container, 'med', 'Medical Record Scan: Potential Medical Improvement Indicators Found', detail);
+      pushFlag('med', 'Medical Record Scan: Potential Medical Improvement Indicators Found', detail);
     }
 
-    const ongoingSeverityMatch = cur.match(/\b(unchanged|no significant change|stable|chronic|persistent|severe|stenosis|herniation|dysplasia|tear|neuropathy|atrophy|weakness|cane|walker|wheelchair|elevate legs|lie down)\b/g);
+    const ongoingSeverityMatch = cur.match(/ (unchanged|no significant change|stable|chronic|persistent|severe|stenosis|herniation|dysplasia|tear|neuropathy|atrophy|weakness|cane|walker|wheelchair|elevate legs|lie down) /gi);
     if (cur && ongoingSeverityMatch) {
-      incrementFlag();
-      addFlag(
-        container,
+      const unique = [...new Set(ongoingSeverityMatch.map(m => m.toLowerCase()))].slice(0, 8);
+      pushFlag(
         'ok',
         'Medical Record Scan: Ongoing Clinical Signs &amp; Functional Limits Detected',
-        'Your current text documents ongoing objective findings or functional limits ("' + [...new Set(ongoingSeverityMatch)].slice(0, 8).join('", "') + '"). If these findings match your prior approval baseline, argue that DDS engaged in prohibited <strong>Substitution of Judgment (POMS DI 28005.007)</strong> rather than proving actual Medical Improvement.'
+        'Your current text documents ongoing objective findings or functional limits ("' + unique.join('", "') + '"). If these match your prior approval baseline, argue <strong>Substitution of Judgment (POMS DI 28005.007)</strong>.'
       );
     }
 
@@ -1019,12 +1009,10 @@
       const clinicalTerms = ['stenosis', 'herniation', 'radiculopathy', 'dysplasia', 'neuropathy', 'fibromyalgia', 'lupus', 'seizure', 'migraine', 'heart failure', 'copd', 'asthma', 'depression', 'anxiety', 'ptsd', 'bipolar', 'autism', 'schizophrenia', 'cane', 'walker', 'wheelchair'];
       const shared = clinicalTerms.filter(term => cpd.includes(term) && cur.includes(term));
       if (shared.length > 0) {
-        incrementFlag();
-        addFlag(
-          container,
+        pushFlag(
           'med',
           'CPD vs. Current Comparison: Overlapping Diagnoses/Findings (' + shared.join(', ') + ')',
-          'Both your prior approval text and current text document: <strong>' + shared.join(', ') + '</strong>. Verify that the DDE side-by-side comparison directly pairs the exact measurements/severity from your CPD against today\'s records for each of these conditions.'
+          'Both your prior approval text and current text document: <strong>' + shared.join(', ') + '</strong>. Verify that the DDE side-by-side comparison pairs exact measurements/severity from your CPD against today's records.'
         );
       }
     }
@@ -1034,45 +1022,63 @@
       if (cur.includes('medical improvement occurred') && cur.length < 450) {
         ddeRedFlags.push('Short/conclusory statement of "medical improvement occurred" without detailed comparative analysis (potential sparse FOFAE).');
       }
-      if (/\b(cpd file not available|prior folder lost|cpd missing|unable to locate cpd)\b/.test(cur)) {
-        ddeRedFlags.push('References a missing/unavailable CPD file &mdash; check whether DDS followed strict reconstruction procedures (POMS DI 28035.020).');
+      if (/ (cpd file not available|prior folder lost|cpd missing|unable to locate cpd) /i.test(cur)) {
+        ddeRedFlags.push('References a missing/unavailable CPD file &mdash; verify POMS DI 28035.020 reconstruction steps.');
       }
-      if (/\b(one-time|consultative exam|ce examiner|not supported by objective|subjective complaints only)\b/.test(cur)) {
+      if (/ (one-time|consultative exam|ce examiner|not supported by objective|subjective complaints only) /i.test(cur)) {
         ddeRedFlags.push('Relies on a one-time Consultative Exam or dismisses symptoms without longitudinal evaluation (SSR 16-3p / POMS DI 28005.005A.1).');
       }
       if (ddeRedFlags.length > 0) {
-        incrementFlag();
-        addFlag(
-          container,
-          'high',
-          'DDE / Decision Text Red-Flag Phrases Detected',
-          '<ul><li>' + ddeRedFlags.join('</li><li>') + '</li></ul>'
-        );
+        pushFlag('high', 'DDE / Decision Text Red-Flag Phrases Detected', '<ul><li>' + ddeRedFlags.join('</li><li>') + '</li></ul>');
       }
     }
   }
 
+  function loadSampleDde() {
+    document.getElementById('overallOutcome').value = 'cessation';
+    document.getElementById('step3Compare').value = 'soj';
+    document.getElementById('ddeNoSideBySide').checked = true;
+    document.getElementById('ddeSparseFofae').checked = true;
+    document.getElementById('cpdText').value = 'MRI lumbar spine: L4-L5 disc herniation with stenosis and radiculopathy. Uses cane for balance.';
+    document.getElementById('currentText').value = 'Medical improvement occurred. CE examiner noted 5/5 strength in one visit, though cane and stenosis remain unchanged.';
+    runAudit();
+  }
+
   function copyNotes() {
     const items = document.querySelectorAll('#flagsContainer .flag-item');
+    const statusEl = document.getElementById('copyStatus');
     if (!items.length) return;
-    let out = 'SOCIAL SECURITY CDR DECISION CHECKER — AUDIT NOTES\n==================================================\n\n';
+    let out = 'SOCIAL SECURITY CDR DECISION CHECKER — AUDIT NOTES
+==================================================
+
+';
     items.forEach((item, idx) => {
       const title = item.querySelector('.flag-title').innerText;
       const body = item.querySelector('.flag-body').innerText;
-      out += `${idx + 1}. ${title}\n${body}\n\n`;
+      out += `${idx + 1}. ${title}
+${body}
+
+`;
     });
-    navigator.clipboard.writeText(out).then(() => {
-      alert('Audit notes copied to clipboard!');
-    });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out).then(() => {
+        statusEl.textContent = 'Copied to clipboard!';
+      }).catch(() => {
+        statusEl.textContent = 'Copy failed — use Print / Save PDF or select text.';
+      });
+    } else {
+      statusEl.textContent = 'Clipboard unavailable — use Print / Save PDF.';
+    }
   }
 
   function clearForm() {
     document.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
     document.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
     document.querySelectorAll('textarea').forEach(t => t.value = '');
+    document.getElementById('summaryBar').innerHTML = '';
+    document.getElementById('copyStatus').textContent = '';
     document.getElementById('resultsCard').style.display = 'none';
   }
 </script>
 
-</body>
-</html>
+</body></html>

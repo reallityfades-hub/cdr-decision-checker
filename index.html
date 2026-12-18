@@ -627,20 +627,20 @@
       const cessation = state.outcome === 'cessation';
       if (state.track === 'SSDI') {
         return cessation
-          ? 'Forms: SSA-789 (medical cessation right-to-appear) + SSA-3441-BK • ~10 days from receipt for continuation, 60 days to appeal.'
-          : 'Forms: SSA-561-U2 + SSA-3441-BK (confirm notice type) • 60 days from receipt to appeal.';
+          ? 'SSA-789 (medical cessation right-to-appear) + SSA-3441-BK • ~10 days from receipt to ask for continuation, 60 days to appeal.'
+          : 'SSA-561-U2 + SSA-3441-BK (confirm notice type) • 60 days to appeal.';
       }
       if (state.track === 'SSI_CHILD') {
         return cessation
-          ? 'Forms: SSA-789 (medical cessation) + SSA-3441-BK • ~10 days from receipt for continuation, 60 days to appeal.'
-          : 'Forms: SSA-561-U2 + SSA-3441-BK • 60 days from receipt to appeal.';
+          ? 'SSA-789 (medical cessation) + SSA-3441-BK • ~10 days from receipt to ask for continuation, 60 days to appeal.'
+          : 'SSA-561-U2 + SSA-3441-BK • 60 days to appeal.';
       }
       if (state.track === 'SSI_ADULT') {
         return cessation
-          ? 'Forms: SSA-789 (medical cessation) or SSA-561-U2 (non-medical) + SSA-3441-BK • ~10 days from receipt for continuation, 60 days to appeal.'
-          : 'Forms: SSA-561-U2 + SSA-3441-BK • 60 days from receipt to appeal.';
+          ? 'SSA-789 (medical cessation) or SSA-561-U2 (non-medical) + SSA-3441-BK • ~10 days from receipt to ask for continuation, 60 days to appeal.'
+          : 'SSA-561-U2 + SSA-3441-BK • 60 days to appeal.';
       }
-      return 'Age-18 Redetermination (5-step initial standard; MIRS does not apply) • Forms: SSA-561-U2 + SSA-3441-BK • Check notice for continuation window.';
+      return 'Age-18 Redetermination (5-step initial standard; MIRS does not apply) • SSA-561-U2 + SSA-3441-BK • Check notice for continuation window.';
     }
 
     // Memoized active-rule selector keyed on gating inputs
@@ -817,22 +817,23 @@ ${APPEAL_GUIDE_HTML}
       } else if (state.step === 5) {
         const flagged = getFlaggedRules();
         const topVerify = flagged.filter((r) => r.severity === 'verify').slice(0, 2);
-        const lowCessationHint = state.outcome === 'cessation' && flagged.length === 0
+        const emptyHint = flagged.length === 0
           ? `<div class="callout warn" style="margin-top:12px;">
-              <strong>No items checked yet:</strong> If you received a cessation, jump to
+              <strong>Next step:</strong> Jump to
               <button type="button" data-jump-step="2" style="margin:0 4px;padding:3px 8px;font-size:12px;">Medical &amp; MIRS</button>
               or
-              <button type="button" data-jump-step="4" style="margin:0 4px;padding:3px 8px;font-size:12px;">DDE Scanner</button>.
+              <button type="button" data-jump-step="4" style="margin:0 4px;padding:3px 8px;font-size:12px;">DDE Scanner</button>
+              to mark what looks off in your notice or file.
             </div>`
           : '';
         panel.innerHTML = `
           <h2>Appeal Prep Summary</h2>
-          <p class="lead">Handoff checklist for your appeal and representative. The live summary and draft stay synced on the right.</p>
+          <p class="lead">A quick handoff for you and your representative.</p>
           <div class="callout" style="margin-top:0;">
-            <div><strong>Filing Path:</strong> ${getFormRouting()}</div>
-            <div style="margin-top:6px;"><strong>Top Verify-First Items:</strong> ${topVerify.length ? topVerify.map((r) => r.title).join(' • ') : 'None checked yet'}</div>
+            <div><strong>Forms &amp; deadlines:</strong> ${getFormRouting()}</div>
+            <div style="margin-top:6px;"><strong>Priority items to check:</strong> ${topVerify.length ? topVerify.map((r) => r.title).join(' • ') : 'None selected yet.'}</div>
           </div>
-          ${lowCessationHint}
+          ${emptyHint}
           <label style="display:block;font-weight:600;margin:12px 0 6px;">Personal Notes (Plain Facts)</label>
           <textarea class="scanner" id="notesInput" style="min-height:90px;" placeholder="Add clinic dates, missed notices, or questions...">${state.notes}</textarea>
           <div class="toolbar" style="margin-top:12px;">

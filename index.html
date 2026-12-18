@@ -383,6 +383,7 @@
       <div class="dict-grid">
         <div class="dict-item"><strong>DDE (Disability Determination Explanation):</strong> The internal report written by the state agency (DDS) explaining how they reached their decision.</div>
         <div class="dict-item"><strong>CPD (Comparison Point Decision):</strong> Your most recent favorable decision (when first approved or last continued). DDS must compare your health today against this baseline.</div>
+        <div class="dict-item"><strong>No Prior CPD / CDR Side-by-Side:</strong> If you have no prior CPD or CDR history (for example, an initial claim, an Age-18 redetermination, or a reconstructed/missing baseline), the side-by-side comparison section in your DDE will normally be blank or inapplicable&mdash;that alone is not automatically a CDR error.</div>
         <div class="dict-item"><strong>FOFAE (Findings of Fact and Analysis of Evidence):</strong> The narrative section in the DDE where the examiner/doctor explains <em>why</em> the medical evidence shows improvement or ongoing disability.</div>
         <div class="dict-item"><strong>Form SSA-416-UF:</strong> The medical evaluation form used by DDS doctors to document whether an impairment meets/equals a Listing or is "not severe."</div>
         <div class="dict-item"><strong>MIRS RFC vs. Current RFC:</strong> If you were approved based on work limits (not a Listing), DDS must rate your work limits for <em>only your original conditions</em> (MIRS RFC) before rating <em>all current conditions</em> (Current RFC).</div>
@@ -408,6 +409,19 @@
         <div class="dict-item"><strong>SSA-827:</strong> Authorization to Disclose Information to SSA (required for new/updated medical releases).</div>
         <div class="dict-item"><strong>Benefit Continuation (10-Day Election):</strong> Request continuation of payments during appeal within the notice window (typically 10 days from receipt; verify exact deadline on your letter).</div>
         <div class="dict-item"><strong>File / eFolder Request:</strong> Ask for your DDE, FOFAE, CPD comparison, and Form SSA-416-UF so you can verify what DDS actually reviewed.</div>
+      </div>
+    </details>
+
+
+    <details class="dict" style="margin-top:0.65rem;">
+      <summary>How to Request Your DDE / Copy of Your Disability File (Form SSA-3288)</summary>
+      <div class="dict-grid">
+        <div class="dict-item"><strong>1. Which Form to Use:</strong> <strong>Form SSA-3288</strong> (<em>Consent for Release of Information</em>). You can also ask in writing or by phone/in person at your local SSA field office when requesting an appeal file review, though a signed SSA-3288 is standard for copies.</div>
+        <div class="dict-item"><strong>2. Identifying Info:</strong> Enter your full name, SSN, date of birth, and current mailing address.</div>
+        <div class="dict-item"><strong>3. Who Receives It:</strong> List <em>Yourself</em> (or your appointed representative/attorney, with name and address).</div>
+        <div class="dict-item"><strong>4. Exact Records to Specify:</strong> Check <em>Other</em> and write: <em>&ldquo;Complete electronic disability folder (eFolder) / CDR file, including Disability Determination Explanation (DDE), FOFAE narrative, CPD comparison, Form SSA-416-UF, RFC/MRFC assessments, and medical exhibits.&rdquo;</em></div>
+        <div class="dict-item"><strong>5. Purpose &amp; Expiration:</strong> State <em>&ldquo;CDR cessation appeal / reconsideration preparation.&rdquo;</em> Set a specific expiration date or number of days (e.g., 90 days) rather than leaving it open-ended.</div>
+        <div class="dict-item"><strong>6. Submission &amp; Fees:</strong> Sign and date (wet ink or SSA-accepted e-signature per current instructions). Mail, fax, or deliver to your local SSA field office; keep proof of submission. Ask whether any fee applies or if a fee waiver/appeal-file copy applies.</div>
       </div>
     </details>
 
@@ -667,10 +681,14 @@
     <h3>DDE Audit: Missing or Sparse Forms &amp; Underdevelopment Check</h3>
     <span class="rule-badge">Rule: POMS DI 28010.050A, DI 28015.050 &amp; DI 28015.300</span>
     <p style="font-size: 0.94rem; color: var(--muted);">If you have your internal <strong>Disability Determination Explanation (DDE)</strong> from your Social Security file, check any missing or incomplete sections below:</p>
+    <div class="callout-box" style="margin-top:0.75rem;">
+      <strong>No Prior CPD / CDRs?</strong> Claimants with no prior CPD or CDR history (such as initial claims, Age-18 redeterminations, or cases without a comparison baseline) will normally have a <strong>blank or inapplicable side-by-side comparison</strong>. Do not treat a blank side-by-side as a DDE defect on its own unless Medical Improvement / MIRS comparison was actually required.
+    </div>
+
     <div class="checkbox-grid">
       <label class="check-item">
         <input type="checkbox" id="ddeNoSideBySide">
-        <span><strong>Missing or Blank CPD Side-by-Side Comparison:</strong> The DDE does not pair specific CPD symptoms, signs, and lab findings against current exam/lab findings (or only copies a short SSA-831 code summary).</span>
+        <span><strong>Missing or Blank CPD Side-by-Side Comparison (When Required):</strong> The DDE does not pair specific CPD symptoms, signs, and lab findings against current exam/lab findings (or only copies a short SSA-831 code summary). <em>Skip if you have no prior CPD/CDR.</em></span>
       </label>
       <label class="check-item">
         <input type="checkbox" id="ddeSparseFofae">
@@ -801,7 +819,7 @@
         'Child CDRs use Medical Improvement Not Expected (MIE) and domain-level functioning rather than adult RFC/Grid rules.');
     } else if (programType === 'age_18') {
       pushFlag('med', 'Age-18 Redetermination — Initial Adult Rules Apply',
-        'Age-18 redeterminations are evaluated under initial disability rules (no MIRS/CPD comparison required). Double-check any MIRS/CPD citations in the DDE.');
+        'Age-18 redeterminations are evaluated under initial disability rules (no MIRS/CPD comparison required), so a blank side-by-side comparison is expected. Double-check any MIRS/CPD citations in the DDE.');
     }
 
     if (isCessation) {

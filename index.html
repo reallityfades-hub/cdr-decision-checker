@@ -423,6 +423,17 @@
       </div>
     </details>
 
+
+    <details class="dict" style="margin-top:0.65rem;">
+      <summary>Work-Termination File Request (SGA / Earnings Cessations)</summary>
+      <div class="dict-grid">
+        <div class="dict-item"><strong>No DDS / DDE Packet:</strong> Work-activity cessations are generally handled by SSA rather than DDS, so there is usually no DDE, FOFAE, or CPD side-by-side comparison to pull.</div>
+        <div class="dict-item"><strong>What to Request:</strong> Ask your servicing SSA office for the work CDR / SGA determination worksheet, cessation and grace-period dates, TWP/EPE month-by-month tracking, subsidy/IRWE/UWA notes, and earnings verifications.</div>
+        <div class="dict-item"><strong>How to Submit:</strong> Request via your servicing SSA office (in person, by fax, or as part of your appeal-file review) and keep proof of submission.</div>
+        <div class="dict-item"><strong>Form Scope Caveat:</strong> Form SSA-3288 is framed for medical/CDR releases (not detailed earnings histories); verify whether SSA routes formal earnings breakdowns through earnings/FOIA channels.</div>
+      </div>
+    </details>
+
     <details class="dict" style="margin-top:0.65rem;">
       <summary>Quick Reference: SGA &amp; TWP Thresholds (2026 / 2027)</summary>
       <div class="dict-grid">
@@ -840,7 +851,14 @@
       );
     }
 
-    // 2. Step 1 Errors
+    // 2. Step 1 Errors & Work-Termination Scope Note
+    if (s1Dec === 'stopped_sga') {
+      pushFlag(
+        'med',
+        'Work Termination Scope Note: Medical DDE/CPD Flags May Not Apply',
+        'If your cessation is purely for work/SGA rather than medical improvement, DDS medical-review items (DDE, FOFAE, CPD side-by-side) are usually not the primary appeal grounds. Focus on your SGA worksheet, TWP/EPE dates, and wage/IRWE/subsidy calculations.'
+      );
+    }
     if (s1Dec === 'stopped_sga' && (s1Det === 'uwa' || s1Det === 'subsidy')) {
       pushFlag(
         'high',

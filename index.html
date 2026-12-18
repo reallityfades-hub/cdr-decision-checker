@@ -104,6 +104,10 @@
       gap: 16px;
     }
 
+    .pe-results[hidden] {
+      display: none !important;
+    }
+
     .pe-stats {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -247,7 +251,6 @@
 </head>
 <body>
   <main class="container">
-    <!-- Findings Panel: stays quiet until analysis finishes -->
     <section id="possible-errors-panel" class="card" data-analysis-state="idle" aria-live="polite">
       <header class="pe-header">
         <div>
@@ -285,7 +288,6 @@
       </div>
     </section>
 
-    <!-- Inputs Panel -->
     <section class="card" aria-label="Case inputs">
       <div class="inputs-grid">
         <div>
@@ -318,167 +320,168 @@
   </main>
 
   <script>
-    const panel = document.getElementById("possible-errors-panel");
-    const resultsEl = panel.querySelector("[data-results]");
-    const statusEl = panel.querySelector("[data-status-label]");
-    const totalEl = panel.querySelector("[data-total-count]");
-    const verifyFirstEl = panel.querySelector("[data-verify-first]");
-    const checkFileEl = panel.querySelector("[data-check-file]");
-    const worthMentioningEl = panel.querySelector("[data-worth-mentioning]");
-    const summaryEl = panel.querySelector("[data-summary]");
-    const findingsListEl = panel.querySelector("[data-findings-list]");
+    document.addEventListener("DOMContentLoaded", () => {
+      const panel = document.getElementById("possible-errors-panel");
+      const resultsEl = panel.querySelector("[data-results]");
+      const statusEl = panel.querySelector("[data-status-label]");
+      const totalEl = panel.querySelector("[data-total-count]");
+      const verifyFirstEl = panel.querySelector("[data-verify-first]");
+      const checkFileEl = panel.querySelector("[data-check-file]");
+      const worthMentioningEl = panel.querySelector("[data-worth-mentioning]");
+      const summaryEl = panel.querySelector("[data-summary]");
+      const findingsListEl = panel.querySelector("[data-findings-list]");
 
-    const ddeInput = document.getElementById("dde-input");
-    const mirsInput = document.getElementById("mirs-input");
-    const runBtn = document.getElementById("run-check-btn");
-    const loadSampleBtn = document.getElementById("load-sample-btn");
-    const clearBtn = document.getElementById("clear-btn");
+      const ddeInput = document.getElementById("dde-input");
+      const mirsInput = document.getElementById("mirs-input");
+      const runBtn = document.getElementById("run-check-btn");
+      const loadSampleBtn = document.getElementById("load-sample-btn");
+      const clearBtn = document.getElementById("clear-btn");
 
-    let analysisComplete = false;
+      let analysisComplete = false;
 
-    function hasAnyInput() {
-      return Boolean(ddeInput.value.trim() || mirsInput.value.trim());
-    }
-
-    function setPanelState(state, payload = null) {
-      panel.dataset.analysisState = state;
-      statusEl.dataset.state = state;
-
-      if (state === "idle") {
-        analysisComplete = false;
-        resultsEl.hidden = true;
-        findingsListEl.innerHTML = "";
-        summaryEl.textContent = "";
-        statusEl.textContent = "Ready";
-        return;
+      function hasAnyInput() {
+        return Boolean(ddeInput.value.trim() || mirsInput.value.trim());
       }
 
-      if (state === "running") {
-        analysisComplete = false;
-        resultsEl.hidden = true;
-        statusEl.textContent = "Checking…";
-        return;
-      }
+      function setPanelState(state, payload = null) {
+        panel.dataset.analysisState = state;
+        statusEl.dataset.state = state;
 
-      if (state === "done" && payload) {
-        analysisComplete = true;
-        const { verifyFirst, checkFile, worthMentioning, items } = payload;
-        const total = verifyFirst + checkFile + worthMentioning;
-
-        totalEl.textContent = String(total);
-        verifyFirstEl.textContent = String(verifyFirst);
-        checkFileEl.textContent = String(checkFile);
-        worthMentioningEl.textContent = String(worthMentioning);
-
-        summaryEl.textContent =
-          total === 0
-            ? "Check complete — no rule flags triggered in the pasted text."
-            : `Check complete — ${total} item(s) flagged for review against your file and appeal deadlines.`;
-
-        findingsListEl.innerHTML = "";
-        for (const item of items) {
-          const li = document.createElement("li");
-          li.className = "finding-item";
-          li.dataset.bucket = item.bucket;
-
-          const label = document.createElement("span");
-          label.className = "finding-bucket";
-          label.textContent = item.label;
-
-          const text = document.createElement("span");
-          text.textContent = item.message;
-
-          li.append(label, text);
-          findingsListEl.appendChild(li);
+        if (state === "idle") {
+          analysisComplete = false;
+          resultsEl.hidden = true;
+          findingsListEl.innerHTML = "";
+          summaryEl.textContent = "";
+          statusEl.textContent = "Ready";
+          return;
         }
 
-        statusEl.textContent = "Complete";
-        resultsEl.hidden = false;
-      }
-    }
-
-    function evaluateCase(ddeText, mirsText) {
-      const combined = `${ddeText}\n${mirsText}`.toLowerCase();
-      const items = [];
-
-      const rules = [
-        {
-          bucket: "verifyFirst",
-          label: "Verify First",
-          test: () => !/cpd|comparison point/i.test(combined),
-          message: "No comparison point (CPD) reference found in the pasted text; confirm the baseline medical decision before accepting cessation."
-        },
-        {
-          bucket: "checkFile",
-          label: "Check File",
-          test: () => /pending|unobtained|outstanding|no response|ce\b|consultative/i.test(combined),
-          message: "Mentions pending, unobtained, or consultative exam records—confirm whether DDS closed out before requested evidence arrived."
-        },
-        {
-          bucket: "worthMentioning",
-          label: "Worth Mentioning",
-          test: () => /continuation|10 day|ssa-789|ssa-3441/i.test(combined),
-          message: "Continuation/appeal forms or timelines are referenced; double-check receipt date for the ~10-day continuation window."
+        if (state === "running") {
+          analysisComplete = false;
+          resultsEl.hidden = true;
+          statusEl.textContent = "Checking…";
+          return;
         }
-      ];
 
-      let verifyFirst = 0;
-      let checkFile = 0;
-      let worthMentioning = 0;
+        if (state === "done" && payload) {
+          analysisComplete = true;
+          const { verifyFirst, checkFile, worthMentioning, items } = payload;
+          const total = verifyFirst + checkFile + worthMentioning;
 
-      for (const rule of rules) {
-        if (rule.test()) {
-          items.push({ bucket: rule.bucket, label: rule.label, message: rule.message });
-          if (rule.bucket === "verifyFirst") verifyFirst += 1;
-          if (rule.bucket === "checkFile") checkFile += 1;
-          if (rule.bucket === "worthMentioning") worthMentioning += 1;
+          totalEl.textContent = String(total);
+          verifyFirstEl.textContent = String(verifyFirst);
+          checkFileEl.textContent = String(checkFile);
+          worthMentioningEl.textContent = String(worthMentioning);
+
+          summaryEl.textContent =
+            total === 0
+              ? "Check complete — no rule flags triggered in the pasted text."
+              : `Check complete — ${total} item(s) flagged for review against your file and appeal deadlines.`;
+
+          findingsListEl.innerHTML = "";
+          for (const item of items) {
+            const li = document.createElement("li");
+            li.className = "finding-item";
+            li.dataset.bucket = item.bucket;
+
+            const label = document.createElement("span");
+            label.className = "finding-bucket";
+            label.textContent = item.label;
+
+            const text = document.createElement("span");
+            text.textContent = item.message;
+
+            li.append(label, text);
+            findingsListEl.appendChild(li);
+          }
+
+          statusEl.textContent = "Complete";
+          resultsEl.hidden = false;
         }
       }
 
-      return { verifyFirst, checkFile, worthMentioning, items };
-    }
+      function evaluateCase(ddeText, mirsText) {
+        const combined = `${ddeText}\n${mirsText}`.toLowerCase();
+        const items = [];
 
-    function syncButtonState() {
-      runBtn.disabled = !hasAnyInput();
-    }
+        const rules = [
+          {
+            bucket: "verifyFirst",
+            label: "Verify First",
+            test: () => !/cpd|comparison point/i.test(combined),
+            message: "No comparison point (CPD) reference found in the pasted text; confirm the baseline medical decision before accepting cessation."
+          },
+          {
+            bucket: "checkFile",
+            label: "Check File",
+            test: () => /pending|unobtained|outstanding|no response|ce\b|consultative/i.test(combined),
+            message: "Mentions pending, unobtained, or consultative exam records—confirm whether DDS closed out before requested evidence arrived."
+          },
+          {
+            bucket: "worthMentioning",
+            label: "Worth Mentioning",
+            test: () => /continuation|10 day|ssa-789|ssa-3441/i.test(combined),
+            message: "Continuation/appeal forms or timelines are referenced; double-check receipt date for the ~10-day continuation window."
+          }
+        ];
 
-    function onInputChanged() {
-      syncButtonState();
-      if (analysisComplete) {
+        let verifyFirst = 0;
+        let checkFile = 0;
+        let worthMentioning = 0;
+
+        for (const rule of rules) {
+          if (rule.test()) {
+            items.push({ bucket: rule.bucket, label: rule.label, message: rule.message });
+            if (rule.bucket === "verifyFirst") verifyFirst += 1;
+            if (rule.bucket === "checkFile") checkFile += 1;
+            if (rule.bucket === "worthMentioning") worthMentioning += 1;
+          }
+        }
+
+        return { verifyFirst, checkFile, worthMentioning, items };
+      }
+
+      function syncButtonState() {
+        runBtn.disabled = !hasAnyInput();
+      }
+
+      function onInputChanged() {
+        syncButtonState();
+        if (analysisComplete) {
+          setPanelState("idle");
+        }
+      }
+
+      ddeInput.addEventListener("input", onInputChanged);
+      mirsInput.addEventListener("input", onInputChanged);
+
+      runBtn.addEventListener("click", () => {
+        if (!hasAnyInput()) return;
+        setPanelState("running");
+
+        window.setTimeout(() => {
+          const result = evaluateCase(ddeInput.value, mirsInput.value);
+          setPanelState("done", result);
+        }, 150);
+      });
+
+      loadSampleBtn.addEventListener("click", () => {
+        ddeInput.value = "Medical cessation entered. CE scheduled; consultative report noted as pending in file.";
+        mirsInput.value = "MIRS review completed without listing recent specialist notes.";
+        syncButtonState();
         setPanelState("idle");
-      }
-    }
+      });
 
-    ddeInput.addEventListener("input", onInputChanged);
-    mirsInput.addEventListener("input", onInputChanged);
+      clearBtn.addEventListener("click", () => {
+        ddeInput.value = "";
+        mirsInput.value = "";
+        syncButtonState();
+        setPanelState("idle");
+      });
 
-    runBtn.addEventListener("click", () => {
-      if (!hasAnyInput()) return;
-      setPanelState("running");
-
-      window.setTimeout(() => {
-        const result = evaluateCase(ddeInput.value, mirsInput.value);
-        setPanelState("done", result);
-      }, 150);
-    });
-
-    loadSampleBtn.addEventListener("click", () => {
-      ddeInput.value = "Medical cessation entered. CE scheduled; consultative report noted as pending in file.";
-      mirsInput.value = "MIRS review completed without listing recent specialist notes.";
       syncButtonState();
       setPanelState("idle");
     });
-
-    clearBtn.addEventListener("click", () => {
-      ddeInput.value = "";
-      mirsInput.value = "";
-      syncButtonState();
-      setPanelState("idle");
-    });
-
-    // Initial page load: silent results gate
-    syncButtonState();
-    setPanelState("idle");
   </script>
 </body>
 </html>

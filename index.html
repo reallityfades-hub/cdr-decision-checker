@@ -745,7 +745,10 @@
   <!-- RESULTS -->
   <div class="results-card" id="resultsCard">
     <h2>Your CDR Decision Error &amp; Appeal Checklist</h2>
-    <p style="font-size: 0.94rem; color: var(--muted);">Review any flagged policy violations, DDE defects, and medical record patterns below. You can copy or print these notes to help prepare your appeal (Request for Reconsideration or Hearing before an Administrative Law Judge).</p>
+    <p style="font-size: 0.94rem; color: var(--muted);">Review any flagged policy violations, DDE defects, and medical record patterns below. You can copy or print these notes for your <strong>personal appeal prep</strong>.</p>
+    <div class="callout-box" style="margin-top:0.65rem;">
+      <strong>Important: Keep Policy Jargon Off Your SSA Reconsideration Paperwork.</strong> Forms like <strong>SSA-789</strong>, <strong>SSA-561-U2</strong>, and <strong>SSA-3441-BK</strong> go to Social Security staff and DDS. <strong>Do not copy POMS, CFR, or SSR citations</strong> (or terms like &ldquo;substitution of judgment&rdquo; or &ldquo;DDE underdevelopment&rdquo;) onto those forms. Save policy citations for your own notes or a hearing representative/attorney. On SSA paperwork, describe only <strong>plain facts</strong>: your symptoms, daily limits, treatments, missing records, and why you cannot work.
+    </div>
     <div class="summary-bar" id="summaryBar"></div>
     <div id="flagsContainer"></div>
     <div class="btn-row">
@@ -1110,7 +1113,7 @@
     const items = document.querySelectorAll('#flagsContainer .flag-item');
     const statusEl = document.getElementById('copyStatus');
     if (!items.length) return;
-    let out = 'SOCIAL SECURITY CDR DECISION CHECKER — AUDIT NOTES\n==================================================\n\n';
+    let out = 'PERSONAL APPEAL PREP NOTES (DO NOT COPY POLICY CITATIONS ONTO SSA FORMS)\nUse plain facts about your symptoms, limits, and missing records on SSA-789 / SSA-561-U2 / SSA-3441-BK.\n=======================================================================\n\n';
     items.forEach((item, idx) => {
       const title = item.querySelector('.flag-title').innerText;
       const body = item.querySelector('.flag-body').innerText;

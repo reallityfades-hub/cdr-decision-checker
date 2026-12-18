@@ -280,9 +280,9 @@
       text-transform: uppercase;
     }
 
-    .sev.critical { background: var(--crit-bg); color: var(--crit-text); border: 1px solid var(--crit-border); }
-    .sev.high { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
-    .sev.medium { background: var(--accent-soft); color: var(--accent-hover); border: 1px solid var(--accent-border); }
+    .sev.verify { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .sev.check { background: var(--accent-soft); color: var(--accent-hover); border: 1px solid var(--accent-border); }
+    .sev.note { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
 
     .draft-box {
       width: 100%;
@@ -412,7 +412,7 @@
         step: 3,
         section: 'Listings',
         title: 'Skipped Step 2 on a cessation',
-        severity: 'critical',
+        severity: 'verify',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireCessation: true,
         repQ: 'Verify whether DDS evaluated Listings before terminating benefits.',
@@ -423,7 +423,7 @@
         step: 3,
         section: 'MIRS',
         title: 'No side-by-side CPD comparison',
-        severity: 'critical',
+        severity: 'verify',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireCessation: true,
         repQ: 'Request prior CPD medical evidence and verify MIRS side-by-side findings.',
@@ -434,7 +434,7 @@
         step: 3,
         section: 'MIRS',
         title: 'Boilerplate "medical improvement occurred" without proof',
-        severity: 'high',
+        severity: 'check',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireCessation: true,
         repQ: 'Check FOFAE for specific objective clinical/lab changes supporting MI.',
@@ -445,7 +445,7 @@
         step: 3,
         section: 'Exceptions',
         title: 'Non-improvement exception without proper proof/notice',
-        severity: 'critical',
+        severity: 'verify',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireCessation: true,
         repQ: 'Confirm Group I/II exception prerequisites, good-cause rules, and advance notice.',
@@ -456,7 +456,7 @@
         step: 4,
         section: 'Functioning',
         title: 'Real-world work limits omitted or downplayed',
-        severity: 'high',
+        severity: 'check',
         tracks: ['SSDI', 'SSI_ADULT', 'AGE18'],
         requireCessation: false,
         repQ: 'Document mobility aids, rest breaks, off-task time, and absenteeism.',
@@ -467,7 +467,7 @@
         step: 4,
         section: 'Vocational',
         title: 'Used past job older than 5 years / improper PRW',
-        severity: 'medium',
+        severity: 'note',
         tracks: ['SSDI', 'AGE18'],
         requireCessation: false,
         repQ: 'Audit PRW lookback window and whether part-time/sheltered work was misclassified.',
@@ -478,7 +478,7 @@
         step: 5,
         section: 'DDE Audit',
         title: 'Missing CPD side-by-side or SSA-416-UF in DDE',
-        severity: 'high',
+        severity: 'check',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireCessation: true,
         repQ: 'Submit SSA-3288 for complete medical file and DDE/FOFAE exhibits.',
@@ -534,10 +534,8 @@
       if (!normalized) return hits;
       for (const p of SCAN_PATTERNS) {
         if (p.re.test(normalized)) {
+          if (p.key === 'missing_dde_cpd' && !state.hasPriorCdr) continue;
           hits.push(p);
-          if (state.outcome === 'cessation' && (p.key !== 'missing_dde_cpd' || state.hasPriorCdr)) {
-            state.checks[p.key] = true;
-          }
         }
       }
       return hits;
@@ -554,12 +552,19 @@
           const chips = $('scannerChips');
           if (chips) {
             chips.innerHTML = state.scannerHits.length
-              ? state.scannerHits.map((h) => `<span class="match-chip">${h.label}</span>`).join('')
+              ? state.scannerHits.map((h) => `<span class="match-chip">Suggested: ${h.label}</span>`).join('')
               : '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases matched yet.</span>';
           }
         }, 180);
       };
     })();
+
+    const TIER_LABELS = Object.freeze({
+      verify: 'Verify First',
+      check: 'Check File',
+      note: 'Worth Mentioning'
+    });
+    const TIER_RANK = Object.freeze({ verify: 0, check: 1, note: 2 });
 
     // Derived selectors (never store separate copies of flags/drafts)
     function getActiveRules() {
@@ -573,7 +578,7 @@
 
     function getFlaggedRules() {
       const activeIds = new Set(getActiveRules().map((r) => r.id));
-      const sevRank = { critical: 0, high: 1, medium: 2 };
+      const sevRank = TIER_RANK;
       return RULES
         .filter((r) => activeIds.has(r.id) && state.checks[r.id])
         .sort((a, b) => sevRank[a.severity] - sevRank[b.severity]);
@@ -669,7 +674,10 @@
           <p class="lead">Processed locally in your browser. Remove names and SSNs before pasting.</p>
           ${firstTimeNote}
           <textarea class="scanner" id="ddeInput" placeholder="Paste DDE / FOFAE text to scan locally...">${state.ddeText}</textarea>
-          <div class="match-list" id="scannerChips"></div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
+            <div class="match-list" id="scannerChips" style="margin-top:0;"></div>
+            <button type="button" id="applyScannerHitsBtn">Apply Suggested to Checklist</button>
+          </div>
           ${renderRuleCheckboxes(5)}
         `;
       } else if (state.step === 5) {
@@ -708,7 +716,7 @@
       return `<div class="option-grid">` + rules.map((r) => `
         <label class="option-card ${state.checks[r.id] ? 'selected' : ''}">
           <input type="checkbox" data-rule="${r.id}" ${state.checks[r.id] ? 'checked' : ''} />
-          <span><span class="option-title">${r.title}</span><span class="option-sub">${r.section} • ${r.severity.toUpperCase()}</span></span>
+          <span><span class="option-title">${r.title}</span><span class="option-sub">${r.section} • ${TIER_LABELS[r.severity] || r.severity}</span></span>
         </label>
       `).join('') + `</div>`;
     }
@@ -723,7 +731,7 @@
             <div class="flag-item">
               <div class="flag-top">
                 <strong style="font-size:12.5px;">${r.title}</strong>
-                <span class="sev ${r.severity}">${r.severity}</span>
+                <span class="sev ${r.severity}">${TIER_LABELS[r.severity] || r.severity}</span>
               </div>
               <div style="font-size:12px;color:var(--text-muted);">${r.repQ}</div>
             </div>
@@ -907,7 +915,7 @@
         <div class="flag-item" style="margin:0;">
           <div class="flag-top">
             <strong>${r.tc.name}</strong>
-            <span class="sev ${r.pass ? 'medium' : 'critical'}">${r.pass ? 'PASS' : 'FAIL'}</span>
+            <span class="sev ${r.pass ? 'note' : 'verify'}">${r.pass ? 'Match' : 'Check'}</span>
           </div>
           <div style="font-size:12px;color:var(--text-muted);">Flagged: ${r.count} (min expected: ${r.tc.expectMinFlags})</div>
         </div>
@@ -933,6 +941,18 @@
     });
 
     $('stepPanel').addEventListener('click', (e) => {
+      if (e.target.id === 'applyScannerHitsBtn') {
+        if (!state.scannerHits.length) {
+          showToast('No scanner suggestions to apply');
+          return;
+        }
+        for (const h of state.scannerHits) {
+          state.checks[h.key] = true;
+        }
+        renderAll();
+        showToast(`Applied ${state.scannerHits.length} suggestion(s)`);
+        return;
+      }
       if (e.target.id === 'prevBtn' && state.step > 0) { state.step--; renderAll(); }
       if (e.target.id === 'nextBtn') {
         if (state.step < STEPS.length - 1) {
@@ -969,7 +989,8 @@
           notes: state.notes
         };
         localStorage.setItem('cdr_checker_snapshot_v1', JSON.stringify(redacted));
-        showToast('Redacted snapshot saved locally');
+        const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        showToast(`Saved locally (redacted) at ${stamp}`);
       } catch (_) {
         showToast('Local storage unavailable');
       }
@@ -977,7 +998,7 @@
 
     $('copyRepBtn').addEventListener('click', async () => {
       const flagged = getFlaggedRules();
-      const text = flagged.map((r) => `[${r.severity.toUpperCase()}] ${r.title}: ${r.repQ}`).join('\n') || 'No flags.';
+      const text = flagged.map((r) => `[${(TIER_LABELS[r.severity] || r.severity).toUpperCase()}] ${r.title}: ${r.repQ}`).join('\n') || 'No flags.';
       await navigator.clipboard?.writeText(text);
       showToast('Copied rep notes');
     });

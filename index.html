@@ -720,8 +720,9 @@
     function getFlaggedRules() {
       const activeIds = new Set(getActiveRules().map((r) => r.id));
       const sevRank = TIER_RANK;
+      const checks = state.checks && typeof state.checks === 'object' ? state.checks : {};
       return RULES
-        .filter((r) => activeIds.has(r.id) && state.checks[r.id])
+        .filter((r) => activeIds.has(r.id) && Boolean(checks[r.id]))
         .sort((a, b) => sevRank[a.severity] - sevRank[b.severity]);
     }
 
@@ -1044,6 +1045,7 @@ ${APPEAL_GUIDE_HTML}
       state.ddeText = tc.ddeText;
       state.scannerHits = runDdeScanner(tc.ddeText);
       state.notes = tc.notes;
+      DRAFT_STATE.customText = null;
       state.step = 5;
       renderAll();
       closeTestCases();
@@ -1306,7 +1308,9 @@ ${APPEAL_GUIDE_HTML}
     });
 
     window.addEventListener('error', (ev) => {
-      showToast(ev?.message ? `Error: ${ev.message}` : 'Something went wrong');
+      const msg = ev && ev.message ? String(ev.message) : '';
+      if (!msg || msg.includes('ResizeObserver')) return;
+      showToast(`Error: ${msg}`);
     });
 
     try {

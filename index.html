@@ -255,6 +255,10 @@
     }
 
     .kpi-num { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .tier-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+    .tier-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-muted); }
+    .routing-line { font-size: 12px; color: var(--text-muted); background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; margin-bottom: 10px; }
+    .draft-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--text-soft); margin-bottom: 6px; }
 
     .flag-item {
       border: 1px solid var(--border);
@@ -357,23 +361,31 @@
           <div class="kpi-num" id="flagCount">0</div>
         </div>
 
+        <div class="tier-pills" id="tierPills"></div>
+        <div class="routing-line" id="routingLine"></div>
+
         <div class="callout warn" style="margin:10px 0;">
-          <strong>Keep Policy Jargon Off SSA Forms:</strong> Do not paste POMS, CFR, or SSR citations onto SSA-789, SSA-561-U2, or SSA-3441-BK.
+          <strong>Keep Policy Jargon Off SSA Forms:</strong> Keep appeal forms focused on plain facts; your rep can cite CFR/POMS/SSR separately.
         </div>
 
-        <div id="flagsContainer" style="max-height:280px;overflow:auto;"></div>
+        <div id="flagsContainer" style="max-height:240px;overflow:auto;"></div>
 
         <div class="toolbar" style="margin-top:8px;">
           <button type="button" id="copyRepBtn">Copy Rep Notes</button>
+          <button type="button" id="copyPacketBtn">Copy Full Packet</button>
           <button type="button" id="resetBtn" class="ghost">Start Over</button>
         </div>
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 6px;font-size:14px;">Plain-Facts Draft (SSA-3441-BK)</h3>
-        <textarea class="draft-box" id="plainFactsDraft" readonly></textarea>
+        <div class="draft-meta">
+          <h3 style="margin:0;font-size:14px;color:var(--text);">Plain-Facts Draft (SSA-3441-BK)</h3>
+          <span id="draftModeLabel">Generated</span>
+        </div>
+        <textarea class="draft-box" id="plainFactsDraft" placeholder="Plain-facts summary for SSA-3441-BK..."></textarea>
         <div class="toolbar" style="margin-top:8px;">
-          <button type="button" class="primary" id="copyDraftBtn">Copy Plain-Facts Draft</button>
+          <button type="button" class="primary" id="copyDraftBtn">Copy Draft</button>
+          <button type="button" id="resetDraftBtn" class="ghost">Reset Draft</button>
           <button type="button" id="printBtn">Print / Save PDF</button>
         </div>
       </div>
@@ -566,6 +578,28 @@
     });
     const TIER_RANK = Object.freeze({ verify: 0, check: 1, note: 2 });
 
+    const DRAFT_STATE = { customText: null };
+
+    function getFormRouting() {
+      const cessation = state.outcome === 'cessation';
+      if (state.track === 'SSDI') {
+        return cessation
+          ? 'Likely forms: SSA-789 (medical cessation right-to-appear) + SSA-3441-BK • ~10 days for benefit continuation, 60 days to appeal.'
+          : 'Likely forms: SSA-561-U2 / SSA-3441-BK (verify notice type) • Generally 60 days to appeal.';
+      }
+      if (state.track === 'SSI_CHILD') {
+        return cessation
+          ? 'Likely forms: SSA-789 (medical cessation) + SSA-3441-BK • ~10 days for continuation, 60 days to appeal.'
+          : 'Likely forms: SSA-561-U2 (SSI reconsideration) + SSA-3441-BK • ~10 days for continuation, 60 days to appeal.';
+      }
+      if (state.track === 'SSI_ADULT') {
+        return cessation
+          ? 'Likely forms: SSA-789 (if medical cessation) or SSA-561-U2 (non-medical) + SSA-3441-BK • ~10 days for continuation, 60 days to appeal.'
+          : 'Likely forms: SSA-561-U2 + SSA-3441-BK • Generally 60 days to appeal.';
+      }
+      return 'Age-18 Redetermination (5-step initial standard; MIRS does not apply) • Forms: SSA-561-U2 / SSA-3441-BK • Check notice for continuation window.';
+    }
+
     // Derived selectors (never store separate copies of flags/drafts)
     function getActiveRules() {
       return RULES.filter((r) => {
@@ -684,7 +718,7 @@
         const flagged = getFlaggedRules();
         panel.innerHTML = `
           <h2>Appeal Prep Summary</h2>
-          <p class="lead">Sorted by severity so your representative sees the strongest appeal hooks first.</p>
+          <p class="lead">Sorted by review priority so your representative sees the strongest appeal hooks first.</p>
           <label style="display:block;font-weight:600;margin-bottom:6px;">Personal Notes (Plain Facts)</label>
           <textarea class="scanner" id="notesInput" style="min-height:90px;" placeholder="Add clinic dates, missed notices, or questions...">${state.notes}</textarea>
           <div class="callout" style="margin-top:14px;">
@@ -729,6 +763,15 @@
       $('flagCount').textContent = String(flagged.length);
       $('trackSummary').textContent = `${state.track} • ${state.outcome === 'cessation' ? 'Cessation' : 'Continued'}`;
 
+      const counts = { verify: 0, check: 0, note: 0 };
+      for (const r of flagged) counts[r.severity] = (counts[r.severity] || 0) + 1;
+      $('tierPills').innerHTML = `
+        <span class="tier-pill">Verify First: ${counts.verify}</span>
+        <span class="tier-pill">Check File: ${counts.check}</span>
+        <span class="tier-pill">Worth Mentioning: ${counts.note}</span>
+      `;
+      $('routingLine').textContent = getFormRouting();
+
       $('flagsContainer').innerHTML = flagged.length
         ? flagged.map((r) => `
             <div class="flag-item">
@@ -739,9 +782,16 @@
               <div style="font-size:12px;color:var(--text-muted);">${r.repQ}</div>
             </div>
           `).join('')
-        : '<div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">0 potential issues flagged so far.</div>';
+        : '<div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No appeal hooks flagged yet. Check items on the left or apply DDE scanner suggestions.</div>';
 
-      $('plainFactsDraft').value = buildPlainFactsDraft(flagged);
+      const generated = buildPlainFactsDraft(flagged);
+      if (DRAFT_STATE.customText !== null) {
+        $('plainFactsDraft').value = DRAFT_STATE.customText;
+        $('draftModeLabel').textContent = 'Edited locally';
+      } else {
+        $('plainFactsDraft').value = generated;
+        $('draftModeLabel').textContent = flagged.length ? 'Generated' : 'Preview';
+      }
     }
 
     function renderAll() {
@@ -963,6 +1013,34 @@
       showToast('Copied rep notes');
     });
 
+    $('plainFactsDraft').addEventListener('input', (e) => {
+      DRAFT_STATE.customText = e.target.value;
+      $('draftModeLabel').textContent = 'Edited locally';
+    });
+
+    $('resetDraftBtn').addEventListener('click', () => {
+      DRAFT_STATE.customText = null;
+      renderSummary();
+      showToast('Draft synced to current selections');
+    });
+
+    $('copyPacketBtn').addEventListener('click', async () => {
+      const flagged = getFlaggedRules();
+      const yr = $('rateYear').value;
+      const lines = [
+        `CDR Summary (${yr} thresholds) — ${state.track} / ${state.outcome}`,
+        getFormRouting(),
+        '',
+        'Flagged Hooks:',
+        ...(flagged.length ? flagged.map((r) => `- [${TIER_LABELS[r.severity]}] ${r.title}: ${r.repQ}`) : ['- None flagged']),
+        '',
+        'Plain-Facts Draft (SSA-3441-BK):',
+        $('plainFactsDraft').value
+      ];
+      await navigator.clipboard?.writeText(lines.join('\n'));
+      showToast('Copied full packet');
+    });
+
     $('copyDraftBtn').addEventListener('click', async () => {
       await navigator.clipboard?.writeText($('plainFactsDraft').value);
       showToast('Copied plain-facts draft');
@@ -976,6 +1054,7 @@
       state.ddeText = '';
       state.scannerHits = [];
       state.notes = '';
+      DRAFT_STATE.customText = null;
       renderAll();
       showToast('Reset');
     });

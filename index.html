@@ -346,7 +346,6 @@
         <button type="button" id="loadSampleBtn">Load Sample</button>
         <button type="button" id="openTestCasesBtn">Test Cases</button>
         <button type="button" id="saveSnapshotBtn">Save Local Snapshot</button>
-        <button type="button" id="openHelpBtn">? Help &amp; Forms</button>
       </div>
     </div>
   </header>
@@ -699,6 +698,10 @@
                 <span><span class="option-title">${title}</span><span class="option-sub">${sub}</span></span>
               </label>
             `).join('')}
+          </div>
+          <div style="margin-top:4px;margin-bottom:8px;">
+            <h3 style="margin:0 0 2px;font-size:15px;">Outcome</h3>
+            <div style="font-size:12.5px;color:var(--text-muted);">Choose between these two outcomes only:</div>
           </div>
           <div class="option-grid">
             ${[
@@ -1187,12 +1190,6 @@ ${APPEAL_GUIDE_HTML}
       DRAFT_STATE.customText = null;
       renderAll();
       showToast('Reset');
-    });
-
-    $('openHelpBtn').addEventListener('click', () => {
-      const yr = $('rateYear').value;
-      const t = THRESHOLDS[yr];
-      alert(`2026/2027 Thresholds (${yr}): TWP $${t.twp}, SGA Non-Blind $${t.sgaNonBlind}, SGA Blind $${t.sgaBlind}.\nForms: SSA-789 (Title II cessation), SSA-561-U2 (SSI/non-medical), SSA-3441-BK (Appeal report), SSA-3288 (File/DDE request).`);
     });
 
     renderAll();

@@ -510,6 +510,7 @@
       blind: false,
       workStatus: 'none',
       workProtections: [],
+      hasPriorCdr: true,
       checks: {},
       ddeText: '',
       scannerHits: [],
@@ -534,7 +535,7 @@
       for (const p of SCAN_PATTERNS) {
         if (p.re.test(normalized)) {
           hits.push(p);
-          if (state.outcome === 'cessation') {
+          if (state.outcome === 'cessation' && (p.key !== 'missing_dde_cpd' || state.hasPriorCdr)) {
             state.checks[p.key] = true;
           }
         }
@@ -565,6 +566,7 @@
       return RULES.filter((r) => {
         if (!r.tracks.includes(state.track)) return false;
         if (r.requireCessation && state.outcome !== 'cessation') return false;
+        if (r.id === 'missing_dde_cpd' && !state.hasPriorCdr) return false;
         return true;
       });
     }
@@ -632,6 +634,10 @@
             <input type="checkbox" id="blindCheck" ${state.blind ? 'checked' : ''} />
             <span><span class="option-title">Statutory Blindness applies</span><span class="option-sub">Uses blind SGA ($2,830 in 2026; $2,950 in 2027).</span></span>
           </label>
+          <label class="option-card ${!state.hasPriorCdr ? 'selected' : ''}">
+            <input type="checkbox" id="priorCdrCheck" ${state.hasPriorCdr ? 'checked' : ''} />
+            <span><span class="option-title">Prior CDR / CPD history exists</span><span class="option-sub">Uncheck if this is your first review after an initial allowance (prevents false-positive 416-UF/CPD flags).</span></span>
+          </label>
           <div class="callout">
             <strong>Two Deadlines:</strong> ~10 days from receipt to request benefit continuation on a medical cessation; generally 60 days to file reconsideration.
           </div>
@@ -655,9 +661,13 @@
           </div>
         `;
       } else if (state.step === 4) {
+        const firstTimeNote = !state.hasPriorCdr
+          ? `<div class="callout warn"><strong>First-Time CDR Note:</strong> If you have never had a CDR before, a missing SSA-416-UF or prior-CDR/FOFAE comparison can be normal—it does not automatically prove a file error. Requesting the file via SSA-3288 is still reasonable to verify what is in your record.</div>`
+          : `<div class="callout"><strong>First-Time CDR Reminder:</strong> If you have never had a CDR before, missing prior-CDR comparison sheets or certain 416-UF / FOFAE framing can be normal. Uncheck <em>Prior CDR / CPD history exists</em> on Step 1 to suppress false-positive missing-CPD/416 flags.</div>`;
         panel.innerHTML = `
           <h2>DDE File Audit &amp; Local Text Scanner</h2>
           <p class="lead">Processed locally in your browser. Remove names and SSNs before pasting.</p>
+          ${firstTimeNote}
           <textarea class="scanner" id="ddeInput" placeholder="Paste DDE / FOFAE text to scan locally...">${state.ddeText}</textarea>
           <div class="match-list" id="scannerChips"></div>
           ${renderRuleCheckboxes(5)}
@@ -791,6 +801,21 @@
         ddeText: 'Missing 416-UF sign-off in reconstructed FOFAE.',
         notes: '',
         expectMinFlags: 1
+      },
+      {
+        id: 'tc_first_time_cdr',
+        name: 'First-Time CDR — No Prior CDR Baseline',
+        desc: 'Confirms missing_dde_cpd is gated out when Prior CDR / CPD history is unchecked.',
+        year: '2027',
+        track: 'SSDI',
+        outcome: 'cessation',
+        blind: false,
+        hasPriorCdr: false,
+        workStatus: 'none',
+        checks: { missing_dde_cpd: true, ignored_limits: true },
+        ddeText: 'Missing 416-UF sign-off in FOFAE.',
+        notes: '',
+        expectMinFlags: 1
       }
     ];
 
@@ -799,6 +824,7 @@
       state.track = tc.track;
       state.outcome = tc.outcome;
       state.blind = tc.blind;
+      state.hasPriorCdr = tc.hasPriorCdr !== undefined ? tc.hasPriorCdr : true;
       state.workStatus = tc.workStatus;
       state.checks = { ...tc.checks };
       state.ddeText = tc.ddeText;
@@ -855,6 +881,7 @@
         state.track = tc.track;
         state.outcome = tc.outcome;
         state.blind = tc.blind;
+        state.hasPriorCdr = tc.hasPriorCdr !== undefined ? tc.hasPriorCdr : true;
         state.workStatus = tc.workStatus;
         state.checks = { ...tc.checks };
         state.ddeText = tc.ddeText;
@@ -862,7 +889,9 @@
         state.notes = tc.notes;
 
         const flagged = getFlaggedRules();
-        const gatedOk = tc.id !== 'tc_age18_gated' || !flagged.some((r) => r.id === 'skip_step2_cessation');
+        const gatedOk =
+          (tc.id !== 'tc_age18_gated' || !flagged.some((r) => r.id === 'skip_step2_cessation')) &&
+          (tc.id !== 'tc_first_time_cdr' || !flagged.some((r) => r.id === 'missing_dde_cpd'));
         const countOk = flagged.length >= tc.expectMinFlags;
         results.push({ tc, pass: gatedOk && countOk, count: flagged.length });
       }
@@ -893,6 +922,7 @@
       if (t.name === 'track') { state.track = t.value; renderAll(); }
       else if (t.name === 'outcome') { state.outcome = t.value; renderAll(); }
       else if (t.id === 'blindCheck') { state.blind = t.checked; renderAll(); }
+      else if (t.id === 'priorCdrCheck') { state.hasPriorCdr = t.checked; renderAll(); }
       else if (t.name === 'workStatus') { state.workStatus = t.value; renderAll(); }
       else if (t.dataset.rule) { state.checks[t.dataset.rule] = t.checked; renderAll(); }
     });
@@ -933,6 +963,7 @@
           track: state.track,
           outcome: state.outcome,
           blind: state.blind,
+          hasPriorCdr: state.hasPriorCdr,
           workStatus: state.workStatus,
           checks: state.checks,
           notes: state.notes

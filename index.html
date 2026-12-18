@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Social Security CDR Checker (2026/2027)</title>
+  <title>Social Security CDR Analysis Tool (2026/2027)</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -337,7 +337,7 @@
     <div class="topbar-inner">
       <div class="brand">
         <span class="badge">CDR</span>
-        <h1>Social Security CDR Checker</h1>
+        <h1>Social Security CDR Analysis Tool</h1>
       </div>
       <div class="toolbar">
         <select id="rateYear" aria-label="Threshold Year">
@@ -662,41 +662,49 @@
 
     function getBaselineContext(flagged) {
       const count = flagged.length;
-      const closestMap = {
-        SSDI_cessation: 'SSDI Cessation fixture (3+ flags)',
-        SSDI_continued: 'SSDI Blind + TWP fixture (1 flag)',
-        AGE18_cessation: 'Age-18 fixture (MIRS gated out; ~2 flags)',
-        SSI_CHILD_cessation: 'SSI Child 416-UF fixture (1+ flag)'
-      };
-      const closest = closestMap[`${state.track}_${state.outcome}`] || 'general CDR baseline';
+      const verifyItems = flagged.filter((r) => r.severity === 'verify');
+      const topNames = flagged.slice(0, 2).map((r) => r.title.toLowerCase()).join(' and ');
 
       if (!state.hasPriorCdr) {
         return {
           warn: false,
-          text: `First-review baseline: 416-UF/CPD gaps are suppressed so normal baseline items aren't flagged. Closest sample: ${closest}.`
+          text: count === 0
+            ? 'First review: no review errors flagged yet. Normal missing-history items are hidden for a first CDR.'
+            : `First review: ${count} possible issue(s) noted (${topNames}). Normal missing-history items are hidden.`
         };
       }
       if (state.outcome === 'continued') {
         return {
           warn: false,
-          text: `Continued-benefit baseline: ${count === 0 ? '0 flags is normal' : `${count} note(s)/check(s)`}—focus on documentation rather than cessation errors. Closest sample: ${closest}.`
+          text: count === 0
+            ? 'Continued benefits: nothing flagged right now.'
+            : `Continued benefits: ${count} item(s) to keep in mind (${topNames})—mostly record notes, not a stop-benefit error.`
         };
       }
       if (state.track === 'AGE18') {
         return {
           warn: false,
-          text: `Age-18 baseline: MIRS cessation rules are gated out; ${count} item(s) active. Closest sample: ${closest}.`
+          text: count === 0
+            ? 'Age-18 review: no issues checked yet. Check work limits or past-job rules if something looks off.'
+            : `Age-18 review: ${count} possible issue(s) found (${topNames}).`
         };
       }
       if (count === 0) {
         return {
           warn: true,
-          text: `Cessation baseline: 0 flags is unusually low for a cessation—check MIRS/CPD items or scan DDE text. Closest sample: ${closest}.`
+          text: 'Benefits stopped, but no issues are checked yet. Check Medical & MIRS or paste your DDE text to see what DDS missed.'
+        };
+      }
+      if (verifyItems.length > 0) {
+        const names = verifyItems.slice(0, 2).map((r) => r.title.toLowerCase()).join(' and ');
+        return {
+          warn: true,
+          text: `Possible DDS error: ${count === 1 ? '1 problem stands out' : `${count} problems stand out`}—start by checking ${names} against your notice.`
         };
       }
       return {
         warn: false,
-        text: `Cessation baseline: ${count} item(s) match typical cessation-audit fixtures—verify "Verify First" items against your notice. Closest sample: ${closest}.`
+        text: `Possible review issues: ${count === 1 ? '1 item' : `${count} items`} flagged (${topNames}). Double-check your file and notice before appealing.`
       };
     }
 

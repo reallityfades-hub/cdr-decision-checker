@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- saved from url=(0057)https://reallityfades-hub.github.io/cdr-decision-checker/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Social Security CDR Analysis Tool (2026/2027)</title>
   <style>
     :root {
@@ -266,6 +266,12 @@
     .baseline-line.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
     .draft-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--text-soft); margin-bottom: 6px; }
     .policy-ref { margin-top: 6px; font-size: 11.5px; font-family: var(--font-mono); color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 6px; padding: 4px 8px; }
+    .bb-details { margin-top: 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-subtle); padding: 10px 12px; }
+    .bb-details summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--accent-hover); }
+    .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+    .bb-link { display: block; text-decoration: none; color: var(--text); border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 12px; }
+    .bb-link:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .bb-code { font-family: var(--font-mono); font-weight: 700; color: var(--accent-hover); margin-right: 4px; }
 
     .flag-item {
       border: 1px solid var(--border);
@@ -342,7 +348,7 @@
       <div class="toolbar">
         <select id="rateYear" aria-label="Threshold Year">
           <option value="2026">2026 Thresholds</option>
-          <option value="2027" selected>2027 Thresholds</option>
+          <option value="2027" selected="">2027 Thresholds</option>
         </select>
         <button type="button" class="ghost" id="openTestCasesBtn">Test Cases</button>
         <button type="button" id="saveSnapshotBtn">Save Progress</button>
@@ -351,31 +357,133 @@
   </header>
 
   <nav class="stepper" aria-label="Wizard steps">
-    <div class="stepper-inner" id="stepperInner"></div>
+    <div class="stepper-inner" id="stepperInner">
+        <button type="button" class="step-btn" data-step="0" aria-current="step">1. Setup</button>
+      
+        <button type="button" class="step-btn" data-step="1" aria-current="false">2. Work &amp; SGA</button>
+      
+        <button type="button" class="step-btn" data-step="2" aria-current="false">3. Medical &amp; MIRS</button>
+      
+        <button type="button" class="step-btn" data-step="3" aria-current="false">4. Functioning</button>
+      
+        <button type="button" class="step-btn" data-step="4" aria-current="false">5. DDE Scanner</button>
+      
+        <button type="button" class="step-btn" data-step="5" aria-current="false">6. Summary</button>
+      </div>
   </nav>
 
   <main class="layout">
-    <section class="card" id="stepPanel"></section>
+    <section class="card" id="stepPanel">
+          <h2>What kind of disability review did you get?</h2>
+          <p class="lead">Thresholds active: <strong>2027</strong> • TWP $1,270/mo • SGA $1,770/mo (Non-Blind).</p>
+          <div class="option-grid">
+            
+              <label class="option-card selected">
+                <input type="radio" name="track" value="SSDI" checked="">
+                <span><span class="option-title">Title II (SSDI) — 8-Step CDR</span><span class="option-sub">SGA/TWP check, MIRS, and Grid Rules.</span></span>
+              </label>
+            
+              <label class="option-card ">
+                <input type="radio" name="track" value="SSI_ADULT">
+                <span><span class="option-title">Title XVI (SSI Adult) — 7-Step CDR</span><span class="option-sub">Medical improvement &amp; work capacity.</span></span>
+              </label>
+            
+              <label class="option-card ">
+                <input type="radio" name="track" value="SSI_CHILD">
+                <span><span class="option-title">Title XVI (SSI Child) CDR</span><span class="option-sub">Functional equivalence across 6 domains.</span></span>
+              </label>
+            
+              <label class="option-card ">
+                <input type="radio" name="track" value="AGE18">
+                <span><span class="option-title">Age-18 Redetermination</span><span class="option-sub">Initial adult 5-step rules (no MIRS).</span></span>
+              </label>
+            
+          </div>
+          <div style="margin-top:4px;margin-bottom:8px;">
+            <h3 style="margin:0 0 2px;font-size:15px;">Outcome</h3>
+            <div style="font-size:12.5px;color:var(--text-muted);">Choose between these two outcomes only:</div>
+          </div>
+          <div class="option-grid">
+            
+              <label class="option-card selected">
+                <input type="radio" name="outcome" value="cessation" checked="">
+                <span><span class="option-title">Stopped / Terminated (Cessation)</span><span class="option-sub">DDS/SSA says benefits should end.</span></span>
+              </label>
+            
+              <label class="option-card ">
+                <input type="radio" name="outcome" value="continued">
+                <span><span class="option-title">Continued Benefits</span><span class="option-sub">Flexible steps may apply.</span></span>
+              </label>
+            
+          </div>
+          <label class="option-card ">
+            <input type="checkbox" id="blindCheck">
+            <span><span class="option-title">Statutory Blindness applies</span><span class="option-sub">Uses blind SGA ($2,830 in 2026; $2,950 in 2027).</span></span>
+          </label>
+          <label class="option-card ">
+            <input type="checkbox" id="priorCdrCheck" checked="">
+            <span><span class="option-title">Prior CDR / CPD history exists</span><span class="option-sub">Uncheck if this is your first review after an initial allowance (prevents false-positive 416-UF/CPD flags).</span></span>
+          </label>
+
+      <div class="callout" style="margin-top:14px;">
+        <strong>Forms You Need to Appeal:</strong>
+        <ul style="margin:6px 0 0 18px;padding:0;">
+          <li><strong>SSA-789</strong> (<em>Request for Reconsideration — Disability Cessation Right To Appear</em>): Medical or blindness cessation (SSDI, SSI Adult, SSI Child).</li>
+          <li><strong>SSA-561-U2</strong> (<em>Request for Reconsideration</em>): Non-medical reconsiderations and applicable SSI/Age-18 redetermination appeals.</li>
+          <li><strong>SSA-3441-BK</strong> (<em>Disability Report — Appeal</em>): Plain-facts update on conditions, providers, and functioning.</li>
+          <li><strong>SSA-3288</strong> (<em>Consent for Release of Information</em>): Optional file/DDE/FOFAE record request for your representative.</li>
+        </ul>
+      </div>
+      <div class="callout warn">
+        <strong>How to Appeal &amp; Key Deadlines:</strong>
+        <ol style="margin:6px 0 0 18px;padding:0;">
+          <li><strong>Check receipt date:</strong> Deadlines run from receipt (5-day mail presumption unless rebutted).</li>
+          <li><strong>Protect benefits first (~10 days):</strong> On a medical cessation, request benefit continuation in writing/by phone within ~10 days of receipt if eligible.</li>
+          <li><strong>File the appeal (60 days):</strong> Submit the appeal form + SSA-3441-BK online via SSA, by mail, or at your local field office; keep proof of submission.</li>
+          <li><strong>Request the file:</strong> Use <strong>Form SSA-3288</strong> (<em>Consent for Release of Information</em>) to ask for your disability file.
+            <details style="margin-top:6px;">
+              <summary style="cursor:pointer;font-weight:600;">How to fill out &amp; send SSA-3288</summary>
+              <div style="margin-top:6px;">Send via <strong>fax or in person</strong> (not by mail) for program-related copies (free).</div>
+              <ul style="margin:4px 0 0 18px;padding:0;">
+                <li><strong>Box 8:</strong> Select <em>complete medical file</em>.</li>
+                <li><strong>Box 9:</strong> Write: <em>"I want the disability determination explanation. this is not the cessation letter"</em>.</li>
+                <li><strong>Reason:</strong> State: <em>"I am appealing a cdr cessation and need a copy of my file"</em>.</li>
+              </ul>
+            </details>
+          </li>
+        </ol>
+      </div>
+    
+        
+        <div class="nav-footer">
+          <button type="button" id="prevBtn" disabled="">← Back</button>
+          <button type="button" class="primary" id="nextBtn">Next Step →</button>
+        </div>
+      </section>
 
     <aside class="sticky-summary">
       <div class="card">
         <div class="kpi-row">
           <div>
             <div style="font-size:12px;color:var(--text-muted);font-weight:600;">POSSIBLE ERRORS</div>
-            <div style="font-size:12px;color:var(--text-soft);" id="trackSummary">Title II (SSDI) • Cessation</div>
+            <div style="font-size:12px;color:var(--text-soft);" id="trackSummary">SSDI • Cessation</div>
           </div>
           <div class="kpi-num" id="flagCount">0</div>
         </div>
 
-        <div class="tier-pills" id="tierPills"></div>
-        <div class="routing-line" id="routingLine"></div>
-        <div class="baseline-line" id="baselineLine"></div>
+        <div class="tier-pills" id="tierPills">
+        <span class="tier-pill">Verify First: 0</span>
+        <span class="tier-pill">Check File: 0</span>
+        <span class="tier-pill">Worth Mentioning: 0</span>
+      </div>
+        <div class="routing-line" id="routingLine" style="display: none;"></div>
+        <div class="baseline-line" id="baselineLine" style="display: none;"></div>
 
         <div class="callout warn" style="margin:10px 0;">
           <strong>Keep Policy Jargon Off SSA Forms:</strong> Keep appeal forms focused on plain facts; your rep can cite CFR/POMS/SSR separately.
         </div>
 
-        <div id="flagsContainer" style="max-height:240px;overflow:auto;-webkit-overflow-scrolling:touch;"></div>
+        <div id="flagsContainer" style="max-height:240px;overflow:auto;-webkit-overflow-scrolling:touch;"><div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No possible errors flagged yet. Check items on the left or apply DDE scanner suggestions.</div></div>
 
         <div class="toolbar" style="margin-top:8px;">
           <button type="button" id="copyRepBtn">Copy Rep Notes</button>
@@ -387,7 +495,7 @@
       <div class="card">
         <div class="draft-meta">
           <h3 style="margin:0;font-size:14px;color:var(--text);">Plain-Facts Draft (SSA-3441-BK)</h3>
-          <span id="draftModeLabel">Generated</span>
+          <span id="draftModeLabel">Preview</span>
         </div>
         <textarea class="draft-box" id="plainFactsDraft" placeholder="Plain-facts summary for SSA-3441-BK..."></textarea>
         <div class="toolbar" style="margin-top:8px;">
@@ -570,7 +678,8 @@
       checks: {},
       ddeText: '',
       scannerHits: [],
-      notes: ''
+      notes: '',
+      blueBookSystem: ''
     };
 
     const $ = (id) => document.getElementById(id);
@@ -731,6 +840,9 @@
       if (state.workStatus === 'twp') {
         lines.push('• My work activity occurred during a Trial Work Period or protected work window.');
       }
+      if (state.blueBookSystem) {
+        lines.push(`• Blue Book reference noted: ${state.blueBookSystem} (verify exact current listing criteria with SSA/representative).`);
+      }
       if (state.notes.trim()) {
         lines.push(`• ${state.notes.trim()}`);
       }
@@ -741,6 +853,52 @@
       $('stepperInner').innerHTML = STEPS.map((label, i) => `
         <button type="button" class="step-btn" data-step="${i}" aria-current="${state.step === i ? 'step' : 'false'}">${label}</button>
       `).join('');
+    }
+
+    const BLUE_BOOK_SYSTEMS = Object.freeze([
+      { code: '1.00', label: 'Musculoskeletal', url: 'https://www.ssa.gov/disability/professionals/bluebook/1.00-Musculoskeletal-Adult.htm' },
+      { code: '2.00', label: 'Special Senses & Speech', url: 'https://www.ssa.gov/disability/professionals/bluebook/2.00-SpecialSensesandSpeech-Adult.htm' },
+      { code: '3.00', label: 'Respiratory', url: 'https://www.ssa.gov/disability/professionals/bluebook/3.00-Respiratory-Adult.htm' },
+      { code: '4.00', label: 'Cardiovascular', url: 'https://www.ssa.gov/disability/professionals/bluebook/4.00-Cardiovascular-Adult.htm' },
+      { code: '5.00', label: 'Digestive', url: 'https://www.ssa.gov/disability/professionals/bluebook/5.00-Digestive-Adult.htm' },
+      { code: '6.00', label: 'Genitourinary', url: 'https://www.ssa.gov/disability/professionals/bluebook/6.00-Genitourinary-Adult.htm' },
+      { code: '7.00', label: 'Hematological', url: 'https://www.ssa.gov/disability/professionals/bluebook/7.00-Hematological-Adult.htm' },
+      { code: '8.00', label: 'Skin', url: 'https://www.ssa.gov/disability/professionals/bluebook/8.00-Skin-Adult.htm' },
+      { code: '9.00', label: 'Endocrine', url: 'https://www.ssa.gov/disability/professionals/bluebook/9.00-Endocrine-Adult.htm' },
+      { code: '11.00', label: 'Neurological', url: 'https://www.ssa.gov/disability/professionals/bluebook/11.00-Neurological-Adult.htm' },
+      { code: '12.00', label: 'Mental Disorders', url: 'https://www.ssa.gov/disability/professionals/bluebook/12.00-MentalDisorders-Adult.htm' },
+      { code: '13.00', label: 'Cancer (Malignant)', url: 'https://www.ssa.gov/disability/professionals/bluebook/13.00-NeoplasticDiseases-Malignant-Adult.htm' },
+      { code: '14.00', label: 'Immune System', url: 'https://www.ssa.gov/disability/professionals/bluebook/14.00-ImmuneSystem-Adult.htm' }
+    ]);
+
+    function renderBlueBookHelper() {
+      const isChild = state.track === 'SSI_CHILD';
+      const childNote = isChild
+        ? '<div class="callout" style="margin:8px 0 0;">For SSI children, SSA uses Part B childhood listings (100.00–114.00) and functional equivalence across 6 domains.</div>'
+        : '';
+      return `
+        <details class="bb-details">
+          <summary>Optional: Browse Blue Book Body Systems (Step 2 / Listing Check)</summary>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">
+            You do <strong>not</strong> have to meet a Blue Book listing to keep benefits—Steps 3–8 also check medical improvement and work limits. Use these official SSA links to check current criteria:
+          </div>
+          ${childNote}
+          <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <label for="bbSystemSelect" style="font-size:12px;font-weight:600;">Tag reference system in notes:</label>
+            <select id="bbSystemSelect" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border-strong);font-size:12px;background:var(--surface);">
+              <option value="">None selected</option>
+              ${BLUE_BOOK_SYSTEMS.map((b) => `<option value="${b.code} ${b.label}" ${state.blueBookSystem === `${b.code} ${b.label}` ? 'selected' : ''}>${b.code} — ${b.label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="bb-grid">
+            ${BLUE_BOOK_SYSTEMS.map((b) => `
+              <a class="bb-link" href="${b.url}" target="_blank" rel="noopener noreferrer">
+                <span class="bb-code">${b.code}</span>${b.label} ↗
+              </a>
+            `).join('')}
+          </div>
+        </details>
+      `;
     }
 
     function renderStepPanel() {
@@ -864,10 +1022,12 @@ ${APPEAL_GUIDE_HTML}
         `;
       } else {
         const stepNum = state.step + 1;
+        const bbHtml = stepNum === 3 ? renderBlueBookHelper() : '';
         panel.innerHTML = `
           <h2>${STEPS[state.step]}</h2>
           <p class="lead">Checks are automatically gated to your <strong>${state.track}</strong> / <strong>${state.outcome}</strong> selection.</p>
           ${renderRuleCheckboxes(stepNum)}
+          ${bbHtml}
         `;
       }
 
@@ -1148,6 +1308,11 @@ ${APPEAL_GUIDE_HTML}
       else if (t.id === 'blindCheck') { state.blind = t.checked; renderAll(); }
       else if (t.id === 'priorCdrCheck') { state.hasPriorCdr = t.checked; renderAll(); }
       else if (t.name === 'workStatus') { state.workStatus = t.value; renderAll(); }
+      else if (t.id === 'bbSystemSelect') {
+        state.blueBookSystem = t.value;
+        DRAFT_STATE.customText = null;
+        renderSummary();
+      }
       else if (t.dataset.rule) {
         state.checks[t.dataset.rule] = t.checked;
         t.closest('.option-card')?.classList.toggle('selected', t.checked);
@@ -1300,6 +1465,7 @@ ${APPEAL_GUIDE_HTML}
       state.ddeText = '';
       state.scannerHits = [];
       state.notes = '';
+      state.blueBookSystem = '';
       DRAFT_STATE.customText = null;
       try { localStorage.removeItem('cdr_checker_snapshot_v1'); } catch (_) {}
       renderAll();
@@ -1330,5 +1496,6 @@ ${APPEAL_GUIDE_HTML}
 
     renderAll();
   </script>
-</body>
-</html>
+
+
+</body></html>

@@ -344,9 +344,8 @@
           <option value="2026">2026 Thresholds</option>
           <option value="2027" selected>2027 Thresholds</option>
         </select>
-        <button type="button" id="loadSampleBtn">Load Sample</button>
         <button type="button" id="openTestCasesBtn">Test Cases</button>
-        <button type="button" id="saveSnapshotBtn">Save Local Snapshot</button>
+        <button type="button" id="saveSnapshotBtn">Save Progress</button>
       </div>
     </div>
   </header>
@@ -1168,16 +1167,6 @@ ${APPEAL_GUIDE_HTML}
 
     $('rateYear').addEventListener('change', renderAll);
 
-    $('loadSampleBtn').addEventListener('click', () => {
-      state.track = 'SSDI';
-      state.outcome = 'cessation';
-      state.checks = { skip_step2_cessation: true, missing_cpd_compare: true, ignored_limits: true };
-      state.ddeText = 'No prior CPD comparison attached; medical improvement occurred noted in FOFAE.';
-      state.scannerHits = runDdeScanner(state.ddeText);
-      renderAll();
-      showToast('Sample cessation loaded');
-    });
-
     $('saveSnapshotBtn').addEventListener('click', () => {
       try {
         const redacted = {
@@ -1191,7 +1180,7 @@ ${APPEAL_GUIDE_HTML}
         };
         localStorage.setItem('cdr_checker_snapshot_v1', JSON.stringify(redacted));
         const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        showToast(`Saved locally (redacted) at ${stamp}`);
+        showToast(`Progress saved in this browser at ${stamp}`);
       } catch (_) {
         showToast('Local storage unavailable');
       }

@@ -192,7 +192,6 @@
     .option-card.gated {
       opacity: 0.45;
       pointer-events: none;
-      z-index: 60;
     }
 
     .option-card input { margin-top: 3px; }
@@ -263,6 +262,8 @@
     .tier-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
     .tier-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-muted); }
     .routing-line { font-size: 12px; color: var(--text-muted); background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; margin-bottom: 10px; }
+    .baseline-line { font-size: 12px; color: var(--text); background: var(--ok-bg); border: 1px solid var(--ok-border); border-radius: var(--radius-sm); padding: 8px 10px; margin-bottom: 10px; }
+    .baseline-line.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
     .draft-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--text-soft); margin-bottom: 6px; }
     .policy-ref { margin-top: 6px; font-size: 11.5px; font-family: var(--font-mono); color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 6px; padding: 4px 8px; }
 
@@ -369,6 +370,7 @@
 
         <div class="tier-pills" id="tierPills"></div>
         <div class="routing-line" id="routingLine"></div>
+        <div class="baseline-line" id="baselineLine"></div>
 
         <div class="callout warn" style="margin:10px 0;">
           <strong>Keep Policy Jargon Off SSA Forms:</strong> Keep appeal forms focused on plain facts; your rep can cite CFR/POMS/SSR separately.
@@ -641,14 +643,61 @@
       return 'Age-18 Redetermination (5-step initial standard; MIRS does not apply) • Forms: SSA-561-U2 + SSA-3441-BK • Check notice for continuation window.';
     }
 
-    // Derived selectors (never store separate copies of flags/drafts)
+    // Memoized active-rule selector keyed on gating inputs
+    let _activeRulesCache = { key: '', rules: null };
     function getActiveRules() {
-      return RULES.filter((r) => {
+      const key = `${state.track}|${state.outcome}|${state.hasPriorCdr}`;
+      if (_activeRulesCache.key === key && _activeRulesCache.rules) {
+        return _activeRulesCache.rules;
+      }
+      const rules = RULES.filter((r) => {
         if (!r.tracks.includes(state.track)) return false;
         if (r.requireCessation && state.outcome !== 'cessation') return false;
         if (r.id === 'missing_dde_cpd' && !state.hasPriorCdr) return false;
         return true;
       });
+      _activeRulesCache = { key, rules };
+      return rules;
+    }
+
+    function getBaselineContext(flagged) {
+      const count = flagged.length;
+      const closestMap = {
+        SSDI_cessation: 'SSDI Cessation fixture (3+ flags)',
+        SSDI_continued: 'SSDI Blind + TWP fixture (1 flag)',
+        AGE18_cessation: 'Age-18 fixture (MIRS gated out; ~2 flags)',
+        SSI_CHILD_cessation: 'SSI Child 416-UF fixture (1+ flag)'
+      };
+      const closest = closestMap[`${state.track}_${state.outcome}`] || 'general CDR baseline';
+
+      if (!state.hasPriorCdr) {
+        return {
+          warn: false,
+          text: `First-review baseline: 416-UF/CPD gaps are suppressed so normal baseline items aren't flagged. Closest sample: ${closest}.`
+        };
+      }
+      if (state.outcome === 'continued') {
+        return {
+          warn: false,
+          text: `Continued-benefit baseline: ${count === 0 ? '0 flags is normal' : `${count} note(s)/check(s)`}—focus on documentation rather than cessation errors. Closest sample: ${closest}.`
+        };
+      }
+      if (state.track === 'AGE18') {
+        return {
+          warn: false,
+          text: `Age-18 baseline: MIRS cessation rules are gated out; ${count} item(s) active. Closest sample: ${closest}.`
+        };
+      }
+      if (count === 0) {
+        return {
+          warn: true,
+          text: `Cessation baseline: 0 flags is unusually low for a cessation—check MIRS/CPD items or scan DDE text. Closest sample: ${closest}.`
+        };
+      }
+      return {
+        warn: false,
+        text: `Cessation baseline: ${count} item(s) match typical cessation-audit fixtures—verify "Verify First" items against your notice. Closest sample: ${closest}.`
+      };
     }
 
     function getFlaggedRules() {
@@ -814,6 +863,10 @@ ${APPEAL_GUIDE_HTML}
         <span class="tier-pill">Worth Mentioning: ${counts.note}</span>
       `;
       $('routingLine').textContent = getFormRouting();
+      const baseline = getBaselineContext(flagged);
+      const baseEl = $('baselineLine');
+      baseEl.textContent = baseline.text;
+      baseEl.classList.toggle('warn', baseline.warn);
 
       $('flagsContainer').innerHTML = flagged.length
         ? flagged.map((r) => `

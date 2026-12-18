@@ -1,1204 +1,1229 @@
 <!DOCTYPE html>
-<!-- saved from url=(0057)https://reallityfades-hub.github.io/cdr-decision-checker/ -->
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Disability Review (CDR) Decision Checker</title>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Security Disability Review (CDR) Checker</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #475569;
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #dde4ee;
+      --text: #16202e;
+      --muted: #5a6a80;
       --primary: #1d4ed8;
       --primary-hover: #1e40af;
-      --border: #cbd5e1;
-      --flag-high-bg: #fef2f2;
-      --flag-high-border: #dc2626;
-      --flag-high-text: #991b1b;
-      --flag-med-bg: #fffbeb;
-      --flag-med-border: #d97706;
-      --flag-med-text: #92400e;
-      --flag-ok-bg: #f0fdf4;
-      --flag-ok-border: #16a34a;
-      --flag-ok-text: #166534;
-      --info-bg: #eff6ff;
-      --info-border: #3b82f6;
-      --kofi: #29abe0;
+      --primary-soft: #eff4ff;
+      --primary-border: #bfdbfe;
+      --accent: #0f766e;
+      --accent-soft: #e6f6f4;
+      --warn-bg: #fff8e6;
+      --warn-border: #f59e0b;
+      --warn-text: #78350f;
+      --danger-bg: #fff1f2;
+      --danger-border: #e11d48;
+      --danger-text: #881337;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.5;
+      font-size: 14.5px;
+      padding-bottom: 92px;
     }
 
-    header {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 1.5rem 1rem;
-      border-bottom: 4px solid var(--primary);
+    /* Sticky Top App Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+    }
+    .topbar-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #102a43, #1d4ed8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #102a43;
+      line-height: 1.2;
+    }
+    .brand span {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .container {
-      max-width: 920px;
+      max-width: 880px;
       margin: 0 auto;
-      padding: 0 1rem;
+      padding: 20px 16px 24px;
     }
 
-    .header-flex {
+    /* Progress Bar */
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+    .progress-meta {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 1rem;
-    }
-
-    header h1 {
-      margin: 0 0 0.35rem 0;
-      font-size: 1.65rem;
-    }
-
-    header p {
-      margin: 0;
-      color: #cbd5e1;
-      font-size: 0.98rem;
-    }
-
-    .kofi-btn {
-      display: inline-block;
-      background: var(--kofi);
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 700;
-      padding: 0.55rem 1rem;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      white-space: nowrap;
-    }
-
-    .kofi-btn:hover {
-      opacity: 0.92;
-    }
-
-    main {
-      padding: 1.5rem 0 3rem 0;
-    }
-
-    .intro-card, .step-card, .results-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.25rem 1.4rem;
-      margin-bottom: 1.25rem;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    .results-card {
-      display: none;
-    }
-
-    h2 {
-      margin-top: 0;
-      font-size: 1.25rem;
-      color: #0f172a;
-    }
-
-    h3 {
-      margin: 0 0 0.4rem 0;
-      font-size: 1.12rem;
-      color: #0f172a;
-    }
-
-    .rule-badge {
-      display: inline-block;
-      background: #e2e8f0;
-      color: #334155;
       font-size: 0.8rem;
       font-weight: 600;
-      padding: 0.15rem 0.55rem;
-      border-radius: 5px;
-      margin-bottom: 0.65rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, #1d4ed8, #0f766e);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    details.dict {
-      background: #f8fafc;
+    /* Wizard Card */
+    .wizard-step {
+      display: none;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
-      margin-top: 0.85rem;
+      border-radius: var(--radius);
+      padding: 26px 26px 24px;
+      box-shadow: var(--shadow);
+      animation: fadeSlide 0.28s ease;
+    }
+    .wizard-step.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    details.dict summary {
+    .step-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
       font-weight: 700;
-      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
-
-    .dict-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 0.85rem;
-      margin-top: 0.75rem;
+    .step-title {
+      margin: 0 0 6px;
+      font-size: 1.38rem;
+      letter-spacing: -0.015em;
+      color: #0f172a;
+    }
+    .step-sub {
+      margin: 0 0 20px;
+      color: var(--muted);
       font-size: 0.92rem;
     }
 
-    .dict-item {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 0.65rem;
+    .sub-group {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #edf2f7;
+    }
+    .sub-group-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0 0 10px;
     }
 
-    .field-group {
-      margin-top: 0.9rem;
-    }
-
-    label.field-label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 0.35rem;
-      font-size: 0.95rem;
-    }
-
-    select, textarea {
-      width: 100%;
-      padding: 0.65rem 0.75rem;
-      border: 1px solid #94a3b8;
-      border-radius: 7px;
-      font-size: 0.96rem;
-      font-family: inherit;
-      background: #ffffff;
-      color: var(--text);
-    }
-
-    textarea {
-      min-height: 120px;
-      resize: vertical;
-    }
-
-    select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
-    }
-
-    .checkbox-grid {
+    /* Selectable Option Cards */
+    .option-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 0.55rem;
-      margin-top: 0.5rem;
+      gap: 10px;
     }
-
-    .check-item {
+    .option-grid.cols-2 {
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+    .opt-card {
+      position: relative;
       display: flex;
       align-items: flex-start;
-      gap: 0.6rem;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      padding: 0.65rem 0.75rem;
-      border-radius: 7px;
+      gap: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 11px;
+      padding: 13px 15px;
       cursor: pointer;
-      font-size: 0.94rem;
+      transition: all 0.16s ease;
+      text-align: left;
+      width: 100%;
     }
-
-    .check-item input {
-      margin-top: 0.25rem;
-      transform: scale(1.15);
+    .opt-card:hover {
+      border-color: #93c5fd;
+      background: #f8fbff;
     }
-
-    .callout-box {
-      background: var(--info-bg);
-      border-left: 4px solid var(--info-border);
-      padding: 0.75rem 1rem;
-      border-radius: 6px;
-      font-size: 0.93rem;
-      margin-bottom: 0.85rem;
+    .opt-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
     }
-
-    .dual-scanner {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      margin-top: 0.75rem;
-    }
-
-    @media (max-width: 720px) {
-      .dual-scanner {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.25rem;
-    }
-
-    button.primary-btn, button.secondary-btn {
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: rgba(29, 78, 216, 0.2);
-    }
-    button.primary-btn {
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      padding: 0.8rem 1.4rem;
-      font-size: 1rem;
-      font-weight: 700;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    button.primary-btn:hover {
-      background: var(--primary-hover);
-    }
-
-    button.secondary-btn {
-      background: #e2e8f0;
-      color: #1e293b;
-      border: none;
-      padding: 0.8rem 1.2rem;
-      font-size: 0.96rem;
-      font-weight: 600;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    button.secondary-btn:hover {
-      background: #cbd5e1;
-    }
-
-    .flag-item {
-      border-left: 5px solid;
-      padding: 0.85rem 1rem;
-      border-radius: 7px;
-      margin-bottom: 0.85rem;
-    }
-
-    .flag-high {
-      background: var(--flag-high-bg);
-      border-color: var(--flag-high-border);
-      color: var(--flag-high-text);
-    }
-
-    .flag-med {
-      background: var(--flag-med-bg);
-      border-color: var(--flag-med-border);
-      color: var(--flag-med-text);
-    }
-
-    .flag-ok {
-      background: var(--flag-ok-bg);
-      border-color: var(--flag-ok-border);
-      color: var(--flag-ok-text);
-    }
-
-    .flag-note {
-      background: #f8fafc;
-      border-color: #64748b;
-      color: #334155;
-    }
-
-    .flag-title {
-      font-weight: 700;
-      font-size: 1rem;
-      margin-bottom: 0.25rem;
-    }
-
-
-    .summary-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      margin-bottom: 1rem;
-    }
-    .summary-pill {
-      padding: 0.35rem 0.75rem;
+    .opt-indicator {
+      width: 20px;
+      height: 20px;
       border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      border: 1px solid var(--border);
-      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: grid;
+      place-items: center;
+      transition: all 0.16s ease;
+      background: #fff;
     }
-    .summary-pill.high { background: var(--flag-high-bg); border-color: var(--flag-high-border); color: var(--flag-high-text); }
-    .summary-pill.med { background: var(--flag-med-bg); border-color: var(--flag-med-border); color: var(--flag-med-text); }
-    .summary-pill.ok { background: var(--flag-ok-bg); border-color: var(--flag-ok-border); color: var(--flag-ok-text); }
-    .summary-pill.note { background: #f8fafc; border-color: #64748b; color: #334155; }
-    .copy-status {
-      align-self: center;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--flag-ok-text);
+    .opt-card.checkbox-mode .opt-indicator { border-radius: 6px; }
+    .opt-card.selected .opt-indicator {
+      border-color: var(--primary);
+      background: var(--primary);
     }
-
-    .flag-body {
-      color: #1e293b;
-      font-size: 0.94rem;
+    .opt-card.selected .opt-indicator::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #fff;
     }
-
-    footer {
-      text-align: center;
+    .opt-card.checkbox-mode.selected .opt-indicator::after {
+      content: "✓";
+      width: auto;
+      height: auto;
+      background: transparent;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .opt-body strong {
+      display: block;
+      font-size: 0.92rem;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .opt-body span {
+      display: block;
+      font-size: 0.81rem;
       color: var(--muted);
-      font-size: 0.88rem;
-      padding: 1.5rem 1rem 2.5rem 1rem;
-      border-top: 1px solid var(--border);
-      background: #ffffff;
+      line-height: 1.4;
     }
 
-    footer a {
-      color: var(--primary);
-      font-weight: 600;
-      text-decoration: none;
+    /* Callouts */
+    .callout {
+      padding: 12px 15px;
+      border-radius: 10px;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+      color: #102a43;
+      font-size: 0.86rem;
+      margin-top: 16px;
     }
+    .callout-warn { border-left-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-text); }
+    .callout-danger { border-left-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
+    .callout-ok { border-left-color: var(--accent); background: var(--accent-soft); color: #0b4f4a; }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--surface-soft); border-color: #b7c4d6; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+    .btn-danger { color: #be123c; border-color: #fecdd3; background: #fff1f2; }
+    .btn-danger:hover { background: #ffe4e6; }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn-ghost:hover { background: #eef2f7; color: var(--text); }
+
+    /* Textareas & Pills */
+    textarea {
+      width: 100%;
+      min-height: 145px;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      resize: vertical;
+      background: #fcfdff;
+      color: var(--text);
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .pill-ok { background: var(--accent-soft); color: var(--accent); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #fcd34d; }
+    .pill-danger { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #fda4af; }
+
+    /* Sticky Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 12px 18px;
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+    }
+    .bottom-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .live-count {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .live-count.has-issues {
+      background: var(--danger-border);
+      color: #fff;
+    }
+    .nav-group { display: flex; gap: 8px; align-items: center; }
+
+    /* Results */
+    .issue-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--danger-border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .issue-card.warn { border-left-color: var(--warn-border); }
+    .issue-card.info { border-left-color: var(--primary); }
+    .issue-card h4 { margin: 0 0 4px; font-size: 0.94rem; color: #0f172a; }
+    .issue-card p { margin: 0; font-size: 0.85rem; color: #334155; }
+    .snippet {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.79rem;
+      color: #713f12;
+      display: inline-block;
+      margin-top: 5px;
+    }
+    .split-output {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .output-box {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+    }
+    .output-box h4 {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .output-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+    }
+    .output-box li { margin-bottom: 6px; }
+
+    /* Slide-out Help Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(430px, 92vw);
+      background: var(--surface);
+      z-index: 70;
+      transform: translateX(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: -8px 0 32px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-head h3 { margin: 0; font-size: 1.05rem; }
+    .drawer-body {
+      padding: 16px 20px 28px;
+      overflow-y: auto;
+      font-size: 0.86rem;
+    }
+    .drawer-section {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #edf2f7;
+    }
+    .drawer-section h4 { margin: 0 0 8px; color: #102a43; font-size: 0.92rem; }
+    .drawer-section ul { margin: 6px 0; padding-left: 18px; }
+    .drawer-section li { margin-bottom: 5px; }
+
+    .hidden { display: none !important; }
 
     @media print {
-      header, .intro-card, .step-card, .btn-row, footer {
-        display: none !important;
-      }
-      .results-card {
-        display: block !important;
-        border: none;
-        box-shadow: none;
-      }
+      body { background: #fff; padding-bottom: 0; }
+      .topbar, .bottom-bar, .progress-wrap, .drawer, .drawer-backdrop, .no-print { display: none !important; }
+      .wizard-step { display: none !important; }
+      .wizard-step[data-step-key="results"] { display: block !important; box-shadow: none; border: none; padding: 0; }
     }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="container header-flex">
-    <div>
-      <h1>Social Security Disability Review (CDR) Checker</h1>
-      <p>Plain-English Guide to Spot Mistakes &amp; Missing Forms in Your Disability Review Decision</p>
-    </div>
-    <a class="kofi-btn" href="https://ko-fi.com/perfectfifths" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a>
-  </div>
-</header>
-
-<main class="container">
-
-  <div class="intro-card">
-    <h2>Check Your 8-Step Continuing Disability Review (CDR) Decision</h2>
-    <p>When Social Security reviews your case to decide if your disability checks should continue, they must follow an 8-step sequence (<strong>20 CFR § 404.1594</strong> &amp; <strong>POMS DI 28005.005</strong>). Answer each section below using your decision letter or Disability Determination Explanation (DDE) to spot procedural errors, missing forms, or unsupported claims of medical improvement.</p>
-
-    <details class="dict">
-      <summary>Quick Plain-English Dictionary (Tap to expand Social Security &amp; DDE terms)</summary>
-      <div class="dict-grid">
-        <div class="dict-item"><strong>DDE (Disability Determination Explanation):</strong> The internal report written by the state agency (DDS) explaining how they reached their decision.</div>
-        <div class="dict-item"><strong>CPD (Comparison Point Decision):</strong> Your most recent favorable decision (when first approved or last continued). DDS must compare your health today against this baseline.</div>
-        <div class="dict-item"><strong>No Prior CPD / CDR Side-by-Side:</strong> If you have no prior CPD or CDR history (for example, an initial claim, an Age-18 redetermination, or a reconstructed/missing baseline), the side-by-side comparison section in your DDE will normally be blank or inapplicable&mdash;that alone is not automatically a CDR error.</div>
-        <div class="dict-item"><strong>FOFAE (Findings of Fact and Analysis of Evidence):</strong> The narrative section in the DDE where the examiner/doctor explains <em>why</em> the medical evidence shows improvement or ongoing disability.</div>
-        <div class="dict-item"><strong>Form SSA-416-UF:</strong> The medical evaluation form used by DDS doctors to document whether an impairment meets/equals a Listing or is "not severe."</div>
-        <div class="dict-item"><strong>MIRS RFC vs. Current RFC:</strong> If you were approved based on work limits (not a Listing), DDS must rate your work limits for <em>only your original conditions</em> (MIRS RFC) before rating <em>all current conditions</em> (Current RFC).</div>
-        <div class="dict-item"><strong>Flexible Steps (POMS DI 28005.005C):</strong> DDS is allowed to skip steps <em>only</em> to speed up an approval (continuance). They can <strong>never</strong> skip steps to stop benefits.</div>
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">CDR</div>
+        <div>
+          <h1>Social Security CDR Checker</h1>
+          <span>Plain-English Guided Review &amp; Appeal Prep</span>
+        </div>
       </div>
-    </details>
-    <div class="field-group" style="margin-top:0.85rem;">
-      <label class="field-label" for="programType">Program / Review Type</label>
-      <select id="programType">
-        <option value="ssdi_cdr" selected>Title II (SSDI) — 8-Step CDR (20 CFR § 404.1594)</option>
-        <option value="ssi_adult">Title XVI (SSI Adult) — 7-Step CDR (20 CFR § 416.994)</option>
-        <option value="ssi_child">Title XVI (SSI Child) — MIE / Functional Equivalence</option>
-        <option value="age_18">Age-18 Redetermination (Initial 5-Step Rules)</option>
-      </select>
-    </div>
-
-    <details class="dict" style="margin-top:0.65rem;">
-      <summary>Appeal Forms &amp; Benefit Continuation Checklist (CDR Cessation)</summary>
-      <div class="dict-grid">
-        <div class="dict-item"><strong>SSA-789:</strong> Request for Reconsideration &mdash; Disability Cessation Right to Appear (used for Title II / SSDI medical cessation appeals; also note Disability Hearing Officer [DHO] review options).</div>
-        <div class="dict-item"><strong>SSA-561-U2:</strong> Request for Reconsideration (often used for Title XVI / SSI or non-medical appeals where applicable; confirm form instructions on your notice).</div>
-        <div class="dict-item"><strong>SSA-3441-BK:</strong> Disability Report &mdash; Appeal (updates medical conditions, providers, tests, and daily functioning since the review).</div>
-        <div class="dict-item"><strong>Benefit Continuation (10-Day Election):</strong> Request continuation of payments during appeal within the notice window (typically 10 days from receipt; verify exact deadline on your letter).</div>
-      </div>
-    </details>
-
-
-    <details class="dict" style="margin-top:0.65rem;">
-      <summary>Medical Releases &amp; File Copy Request (SSA-827 / Form SSA-3288)</summary>
-      <div class="dict-grid">
-        <div class="dict-item"><strong>SSA-827 (Authorization to Disclose Information to SSA):</strong> Required for new/updated medical releases, and works alongside <strong>Form SSA-3288</strong> (<em>Consent for Release of Information</em>), which authorizes SSA to release copies of your electronic disability folder (eDEX) or paper claim file.</div>
-        <div class="dict-item"><strong>How to Submit (Fax or In Person Only):</strong> Do <strong>not</strong> mail this request. Submit it by <strong>fax or in person only</strong> to your servicing SSA office, and keep confirmation/proof of submission.</div>
-        <div class="dict-item"><strong>Box 8:</strong> Choose <strong>&ldquo;complete medical file.&rdquo;</strong></div>
-        <div class="dict-item"><strong>Box 9:</strong> Choose <strong>&ldquo;I want the disability determination explanation. this is not the cessation letter.&rdquo;</strong></div>
-        <div class="dict-item"><strong>Actual Reason (Terminations):</strong> State: <strong>&ldquo;I am appealing a cdr cessation and need a copy of my file.&rdquo;</strong></div>
-        <div class="dict-item"><strong>Identifying Info &amp; Signature:</strong> Include your full name, SSN, date of birth, recipient details (yourself or representative), and required signature/date before faxing or bringing it in.</div>
-      </div>
-    </details>
-
-
-    <details class="dict" style="margin-top:0.65rem;">
-      <summary>Work-Termination File Request (SGA / Earnings Cessations)</summary>
-      <div class="dict-grid">
-        <div class="dict-item"><strong>No DDS / DDE Packet:</strong> Work-activity cessations are generally handled by SSA rather than DDS, so there is usually no DDE, FOFAE, or CPD side-by-side comparison to pull.</div>
-        <div class="dict-item"><strong>What to Request:</strong> Ask your servicing SSA office for the work CDR / SGA determination worksheet, cessation and grace-period dates, TWP/EPE month-by-month tracking, subsidy/IRWE/UWA notes, and earnings verifications.</div>
-        <div class="dict-item"><strong>How to Submit:</strong> Request via your servicing SSA office (in person, by fax, or as part of your appeal-file review) and keep proof of submission.</div>
-        <div class="dict-item"><strong>Form Scope Caveat:</strong> Form SSA-3288 is framed for medical/CDR releases (not detailed earnings histories); verify whether SSA routes formal earnings breakdowns through earnings/FOIA channels.</div>
-      </div>
-    </details>
-
-    <details class="dict" style="margin-top:0.65rem;">
-      <summary>Quick Reference: SGA &amp; TWP Thresholds (2026 / 2027)</summary>
-      <div class="dict-grid">
-        <div class="dict-item"><strong>2026:</strong> TWP $1,210/mo &bull; Non-Blind SGA $1,690/mo &bull; Blind SGA (Title II) $2,830/mo</div>
-        <div class="dict-item"><strong>2027:</strong> TWP $1,270/mo &bull; Non-Blind SGA $1,770/mo &bull; Blind SGA (Title II) $2,950/mo</div>
-      </div>
-    </details>
-
-  </div>
-
-  <!-- OVERALL OUTCOME & FLEXIBLE STEPS -->
-  <div class="step-card">
-    <h3>Outcome &amp; POMS "Flexible Steps" Check</h3>
-    <span class="rule-badge">Rule: POMS DI 28005.005C (Flexible Steps) &amp; DI 28010.050</span>
-    <div class="callout-box">
-      <strong>POMS Flexible Step Rule:</strong> State agencies (DDS) can skip steps (such as skipping Step 2 Listings to find "No Medical Improvement" at Step 3, or skipping Steps 3–4 straight to Grid Rules at Step 8) <strong>ONLY when continuing your benefits</strong>. If they stopped your benefits, skipping required steps or comparisons is a policy violation.
-    </div>
-    <div class="field-group">
-      <label class="field-label" for="overallOutcome">What was the final decision in your review?</label>
-      <select id="overallOutcome">
-        <option value="cessation">Stopped / Terminated Benefits (Cessation)</option>
-        <option value="continuance_nomi">Continued Benefits — Found No Medical Improvement (Skipped Step 2 Listing check)</option>
-        <option value="continuance_listing">Continued Benefits — Met/Equaled a Listing at Step 2 (Skipped CPD Side-by-Side)</option>
-        <option value="continuance_voc">Continued Benefits — Approved at Steps 6–8 / Grid Rules (Skipped Steps 3–4 MIRS)</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- STEP 1 -->
-  <div class="step-card">
-    <h3>Step 1: Are You Currently Working Above the Monthly Income Limit?</h3>
-    <span class="rule-badge">Rule: 20 CFR § 404.1594(f)(1)</span>
-    <div class="field-group">
-      <label class="field-label" for="step1Decision">What did the decision say about your work?</label>
-      <select id="step1Decision">
-        <option value="not_sga">Not working above the monthly limit (Move to Step 2)</option>
-        <option value="twp">Working, but protected by a Trial Work Period (TWP)</option>
-        <option value="stopped_sga">Stopped benefits at Step 1 for earning too much</option>
-      </select>
-    </div>
-    <div class="field-group">
-      <label class="field-label" for="step1Details">Any special details about that work?</label>
-      <select id="step1Details">
-        <option value="none">No work activity / Not applicable</option>
-        <option value="uwa">Work lasted 6 months or less and stopped because of my health (Unsuccessful Work Attempt)</option>
-        <option value="subsidy">Employer gave me special help, or I paid out-of-pocket for disability work items (IRWE)</option>
-        <option value="verified">Earnings were properly verified above the limit</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- STEP 2 -->
-  <div class="step-card">
-    <h3>Step 2: Do Your Conditions Meet Social Security's Official Medical Listing?</h3>
-    <span class="rule-badge">Rule: 20 CFR § 404.1594(f)(2) &amp; POMS DI 28005.005C.1</span>
-    <div class="field-group">
-      <label class="field-label" for="step2Decision">What did the decision say at Step 2?</label>
-      <select id="step2Decision">
-        <option value="not_met">Said I do not meet or equal a Listing (Move to Step 3)</option>
-        <option value="skipped_continuance">Skipped Step 2 to find No Medical Improvement at Step 3 (Valid Flexible Step for Continuance)</option>
-        <option value="skipped_cessation">Skipped Step 2 completely even though they stopped my benefits</option>
-        <option value="met">Said I meet or equal a Listing (Benefits Continue — no CPD comparison needed per DI 28010.050A)</option>
-      </select>
-    </div>
-    <div class="field-group">
-      <label class="field-label" for="step2Review">How did they review your medical conditions?</label>
-      <select id="step2Review">
-        <option value="proper">Checked all current conditions and test results properly</option>
-        <option value="missed_dx">Left out a newer diagnosis or ignored updated test results</option>
-        <option value="no_combine">Looked at each health issue separately instead of how they combine</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- STEP 3 -->
-  <div class="step-card">
-    <h3>Step 3: Has Your Original Health Condition Medically Improved?</h3>
-    <span class="rule-badge">Rule: 20 CFR § 404.1594(b)(1) &amp; POMS DI 28010.015 / DI 28010.050</span>
-    <div class="field-group">
-      <label class="field-label" for="step3Decision">Did they claim your original health condition improved?</label>
-      <select id="step3Decision">
-        <option value="yes_mi">Yes — They claimed "Medical Improvement" occurred (Move to Step 4)</option>
-        <option value="no_mi">No — They agreed there was NO Medical Improvement (Move to Step 5)</option>
-        <option value="skipped_continuance">Skipped Steps 3–4 to continue benefits at Steps 6–8 (Valid Flexible Step)</option>
-        <option value="skipped_cessation">Skipped Step 3 completely even though they stopped my benefits</option>
-      </select>
-    </div>
-    <div class="field-group">
-      <label class="field-label" for="step3Compare">How did they compare your old records to today?</label>
-      <select id="step3Compare">
-        <option value="proper">Compared prior approval records side-by-side with current exams/labs</option>
-        <option value="lost_cpd">My old approval file was missing/lost and they didn't properly reconstruct it</option>
-        <option value="conclusory">They just wrote "medical improvement occurred" without pointing to specific improved test/exam results</option>
-        <option value="soj">My exam/lab findings are unchanged, but the new DDS doctor rated them as less severe (Substitution of Judgment)</option>
-        <option value="new_cond">They based improvement on a newer condition instead of the condition I was originally approved for</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- STEP 4 -->
-  <div class="step-card">
-    <h3>Step 4: Did That Medical Improvement Increase Your Ability to Work?</h3>
-    <span class="rule-badge">Rule: 20 CFR § 404.1594(b)(2)–(4) &amp; POMS DI 28015.050 / DI 28015.300</span>
-    <div class="field-group">
-      <label class="field-label" for="step4Decision">What did they decide at Step 4?</label>
-      <select id="step4Decision">
-        <option value="related">Claimed improvement increased my ability to work (Skips Step 5 → Step 6)</option>
-        <option value="not_related">Said improvement did NOT increase my ability to work (Move to Step 5)</option>
-        <option value="na">Not applicable — Found NO improvement at Step 3 or used Flexible Step</option>
-      </select>
-    </div>
-    <div class="field-group">
-      <label class="field-label" for="cpdLevel">Your Work Level / Basis When Last Approved (CPD)</label>
-      <select id="cpdLevel">
-        <option value="listing">Approved automatically by a Medical Listing (No work rating needed)</option>
-        <option value="less_sed">Unable to do even a full-time sit-down job</option>
-        <option value="sedentary">Sedentary (Sit-down work; lift max 10 lbs)</option>
-        <option value="light">Light Work (Standing/walking 6 hrs; lift max 20 lbs)</option>
-        <option value="medium">Medium Work (Lift max 50 lbs)</option>
-        <option value="unknown">Unknown / Missing from my old approval file</option>
-      </select>
-    </div>
-    <div class="field-group">
-      <label class="field-label" for="currentLevel">Work Level They Assigned You Today</label>
-      <select id="currentLevel">
-        <option value="less_sed">Unable to do even a full-time sit-down job</option>
-        <option value="sedentary">Sedentary (Sit-down work; lift max 10 lbs)</option>
-        <option value="light">Light Work (Standing/walking 6 hrs; lift max 20 lbs)</option>
-        <option value="medium">Medium Work (Lift max 50 lbs)</option>
-        <option value="heavy">Heavy / Very Heavy Work</option>
-        <option value="none">No work level assigned</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- STEP 5 -->
-  <div class="step-card">
-    <h3>Step 5: Rare Exceptions (Only Checked If You Did NOT Improve)</h3>
-    <span class="rule-badge">Rule: 20 CFR § 404.1594(d)–(e)</span>
-    <div class="callout-box">
-      <strong>Why this step is huge:</strong> If Social Security agreed you had <em>no medical improvement</em> at Step 3 (or agreed improvement didn't increase your ability to work at Step 4), <strong>your benefits MUST continue</strong> unless one of these rare exceptions applies.
-    </div>
-    <div class="field-group">
-      <label class="field-label" for="step5Decision">Did Social Security say one of these exceptions applies to you?</label>
-      <select id="step5Decision">
-        <option value="skipped">Skipped — They claimed I improved AND can work more (went straight to Step 6)</option>
-        <option value="none_continue">None of these exceptions apply (Benefits MUST continue at Step 5)</option>
-        <option value="group1_tx">Yes — New medical treatment or vocational rehab restored my ability to work</option>
-        <option value="group1_err">Yes — New diagnostic tests show less disability, or prior approval was a clear mistake</option>
-        <option value="group2_coop">Yes — Accused of failing to cooperate, missing an exam, or cannot be located</option>
-        <option value="group2_rx">Yes — Accused of refusing doctor-prescribed treatment without a good reason</option>
-      </select>
-    </div>
-    <div class="field-group">
-      <label class="field-label" for="step5Rules">If they used an exception, did they follow the rules?</label>
-      <select id="step5Rules">
-        <option value="na">Not applicable (No exception used)</option>
-        <option value="proper">Yes — They gave written warning and documented clear proof</option>
-        <option value="improper">No — They didn't prove it, ignored my good reason, or the treatment wasn't prescribed by my doctor</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- STEP 6 -->
-  <div class="step-card">
-    <h3>Step 6: Do All Your Current Health Issues Significantly Limit You?</h3>
-    <span class="rule-badge">Rule: 20 CFR § 404.1594(f)(6)</span>
-    <div class="field-group">
-      <label class="field-label" for="step6Decision">What did they decide at Step 6?</label>
-      <select id="step6Decision">
-        <option value="severe">Agreed my current conditions are "severe" (Move to Step 7)</option>
-        <option value="not_severe">Stopped benefits at Step 6 by calling my conditions "not severe"</option>
-        <option value="na">Not applicable — Decision already ended at an earlier step</option>
-      </select>
-    </div>
-    <div class="field-group">
-      <label class="field-label" for="step6Review">Did they consider everything together?</label>
-      <select id="step6Review">
-        <option value="proper">Yes — Considered all physical and mental conditions together</option>
-        <option value="wrong_nonsev">Called my conditions "not severe" even though they clearly limit daily work tasks</option>
-        <option value="ignored_new">Ignored new health conditions that started after my original approval</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- STEP 7 -->
-  <div class="step-card">
-    <h3>Step 7: Your Current Work Limits (RFC) &amp; Past Jobs</h3>
-    <span class="rule-badge">Rule: 20 CFR § 404.1594(f)(7)</span>
-    <div class="field-group">
-      <label class="field-label" for="step7Decision">What did they decide about your past jobs?</label>
-      <select id="step7Decision">
-        <option value="cannot_prw">Cannot do past jobs / No SGA-level PRW in last 5 years (SSR 24-2p; Move to Step 8)</option>
-        <option value="can_prw">Stopped benefits at Step 7 claiming I can return to a past job</option>
-        <option value="na">Not applicable — Decision already ended earlier</option>
-      </select>
-    </div>
-    <div class="field-group">
-      <label class="field-label" for="step7Review">Any problems with how they judged your past jobs or doctors?</label>
-      <select id="step7Review">
-        <option value="proper">Only looked at full-time jobs from the last 5 years and weighed my doctors fairly</option>
-        <option value="old_job">Used a job from more than 5 years ago, or a part-time/low-pay job</option>
-        <option value="ignored_dr">Ignored my treating doctors' limits without explaining why</option>
-      </select>
-    </div>
-    <div class="field-group">
-      <label class="field-label">Check any real-world limits in your medical records that Social Security left out or downplayed:</label>
-      <div class="checkbox-grid">
-        <label class="check-item">
-          <input type="checkbox" id="limDevice">
-          <span><strong>Wheelchair, Walker, or Cane:</strong> I medically need a wheelchair, walker, or cane, yet they rated me for standing/walking jobs.</span>
-        </label>
-        <label class="check-item">
-          <input type="checkbox" id="limFatigue">
-          <span><strong>Heart, Fatigue, or Stamina Limits:</strong> I need extra rest breaks, to elevate my legs, or to avoid physical strain/lifting.</span>
-        </label>
-        <label class="check-item">
-          <input type="checkbox" id="limMental">
-          <span><strong>Focus, Stress, or Attendance Limits:</strong> Trouble concentrating, handling work stress, being around people, or missing 2+ days a month.</span>
-        </label>
-        <label class="check-item">
-          <input type="checkbox" id="limPostural">
-          <span><strong>Bending, Reaching, Hands, or Safety Hazards:</strong> Trouble using my hands/fingers, reaching overhead, stooping, or working near heights/machinery.</span>
-        </label>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" id="btnSample">Load Sample</button>
+        <button class="btn btn-primary btn-sm" id="btnOpenHelp">? Help &amp; Forms</button>
       </div>
     </div>
-  </div>
+  </header>
 
-  <!-- STEP 8 -->
-  <div class="step-card">
-    <h3>Step 8: Could You Adjust to Any Other Work? (Age &amp; Grid Rules)</h3>
-    <span class="rule-badge">Rule: 20 CFR § 404.1594(f)(8)</span>
-    <div class="field-group">
-      <label class="field-label" for="step8Decision">What was their final decision at Step 8?</label>
-      <select id="step8Decision">
-        <option value="other_work">Stopped benefits claiming I can do other jobs</option>
-        <option value="no_work">Continued benefits (Found no other work I can do)</option>
-        <option value="na">Not applicable — Decision already ended earlier</option>
-      </select>
-    </div>
-    <div class="field-group">
-      <label class="field-label" for="ageGrid">Your Age &amp; Background at the Time of Review</label>
-      <select id="ageGrid">
-        <option value="under50">Under Age 50</option>
-        <option value="50_54">Age 50–54 (High school grad or less, no transferable job skills)</option>
-        <option value="55_plus">Age 55 or Older (High school grad or less, no transferable job skills)</option>
-        <option value="55_no_hs">Age 55 or Older, did not finish high school, and NO past work in last 5 years</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- DDE UNDERDEVELOPMENT AUDIT -->
-  <div class="step-card">
-    <h3>DDE Audit: Missing or Sparse Forms &amp; Underdevelopment Check</h3>
-    <span class="rule-badge">Rule: POMS DI 28010.050A, DI 28015.050 &amp; DI 28015.300</span>
-    <p style="font-size: 0.94rem; color: var(--muted);">If you have your internal <strong>Disability Determination Explanation (DDE)</strong> from your Social Security file, check any missing or incomplete sections below:</p>
-    <div class="callout-box" style="margin-top:0.75rem;">
-      <strong>No Prior CPD / CDRs?</strong> Claimants with no prior CPD or CDR history (such as initial claims, Age-18 redeterminations, or cases without a comparison baseline) will normally have a <strong>blank or inapplicable side-by-side comparison</strong>. Do not treat a blank side-by-side as a DDE defect on its own unless Medical Improvement / MIRS comparison was actually required.
-    </div>
-
-    <div class="checkbox-grid">
-      <label class="check-item">
-        <input type="checkbox" id="ddeNoSideBySide">
-        <span><strong>Missing or Blank CPD Side-by-Side Comparison (When Required):</strong> The DDE does not pair specific CPD symptoms, signs, and lab findings against current exam/lab findings (or only copies a short SSA-831 code summary). <em>Skip if you have no prior CPD/CDR.</em></span>
-      </label>
-      <label class="check-item">
-        <input type="checkbox" id="ddeSparseFofae">
-        <span><strong>Sparse or Boilerplate FOFAE Narrative:</strong> The Findings of Fact and Analysis of Evidence (FOFAE) merely states "medical improvement occurred" without explaining <em>how</em> and <em>why</em> the clinical findings improved.</span>
-      </label>
-      <label class="check-item">
-        <input type="checkbox" id="ddeSparse416">
-        <span><strong>Missing or Sparse Form SSA-416-UF:</strong> Missing medical consultant evaluation of the <em>prior CPD Listing</em> at Step 4 (if originally approved by a Listing) or missing rationale for calling an impairment "not severe."</span>
-      </label>
-      <label class="check-item">
-        <input type="checkbox" id="ddeMissingMirsRfc">
-        <span><strong>Missing MIRS RFC vs. Current RFC Separation:</strong> Approved originally via work limits (not a Listing), yet the DDE only has one RFC instead of a separate MIRS RFC (CPD conditions only) and Current RFC (all conditions).</span>
-      </label>
-      <label class="check-item">
-        <input type="checkbox" id="ddeMissingRecords">
-        <span><strong>Missing Treating Records / Cherry-Picked Exam:</strong> DDS failed to request records from treating providers listed on Form SSA-454 or relied on one snapshot exam while ignoring longitudinal flare-ups.</span>
-      </label>
-    </div>
-  </div>
-
-  <!-- MEDICAL RECORD & DDE TEXT ANALYZER -->
-  <div class="step-card">
-    <h3>Medical Record &amp; DDE Text Analyzer (MI &amp; Underdevelopment Scanner)</h3>
-    <span class="rule-badge">Scans CPD vs. Current Records for Medical Improvement &amp; DDE Defects</span>
-    <p style="font-size: 0.94rem; color: var(--muted);">Optional: Paste text from your <strong>Prior Approval (CPD)</strong> records/summary on the left, and your <strong>Current Medical Records or DDE</strong> on the right (remove your name and SSN first). The tool will scan for improvement markers, unchanged findings, treatment barriers, and DDE red flags.</p>
-
-    <div class="dual-scanner">
-      <div>
-        <label class="field-label" for="cpdText">1. Prior Approval (CPD) Records / Summary</label>
-        <textarea id="cpdText" placeholder="Paste prior approval exam findings, MRI/lab results, or CPD summary here..."></textarea>
+  <main class="container">
+    <!-- PROGRESS BAR -->
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="progressLabel">Step 1 of 6 • Setup</span>
+        <button class="btn-ghost" style="cursor:pointer; font-size:0.8rem; font-weight:600; border:none;" id="btnJumpResults">Skip to Results &rarr;</button>
       </div>
-      <div>
-        <label class="field-label" for="currentText">2. Current Medical Records / DDE / FOFAE Text</label>
-        <textarea id="currentText" placeholder="Paste current clinical notes, exam findings, or DDE explanation paragraphs here..."></textarea>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
       </div>
     </div>
 
-    <div class="btn-row">
-      <button type="button" class="primary-btn" onclick="runAudit()">Check Decision &amp; Analyze Records</button>
-      <button type="button" id="loadSampleBtn" class="secondary-btn" onclick="loadSampleDde()">Load Sample DDE</button>
-      <button type="button" class="secondary-btn" onclick="clearForm()">Clear Form</button>
+    <!-- STEP: SETUP -->
+    <section class="wizard-step active" data-step-key="setup">
+      <div class="step-kicker">Start Here</div>
+      <h2 class="step-title">What kind of disability review did you get?</h2>
+      <p class="step-sub">We will tailor the questions below to match the exact rules Social Security has to follow for your case.</p>
+
+      <div class="option-grid cols-2" id="optProgram">
+        <button type="button" class="opt-card selected" data-value="ssdi">
+          <div class="opt-indicator"></div>
+          <div class="opt-body">
+            <strong>Title II (SSDI) — 8-Step CDR</strong>
+            <span>Includes work/SGA check, medical improvement (MIRS), and Grid Rules.</span>
+          </div>
+        </button>
+        <button type="button" class="opt-card" data-value="ssi_adult">
+          <div class="opt-indicator"></div>
+          <div class="opt-body">
+            <strong>Title XVI (SSI Adult) — 7-Step CDR</strong>
+            <span>Medical improvement &amp; work-capacity review (no Step 1 SGA termination step).</span>
+          </div>
+        </button>
+        <button type="button" class="opt-card" data-value="ssi_child">
+          <div class="opt-indicator"></div>
+          <div class="opt-body">
+            <strong>Title XVI (SSI Child) CDR</strong>
+            <span>Checks medical improvement &amp; functional equivalence across 6 domains.</span>
+          </div>
+        </button>
+        <button type="button" class="opt-card" data-value="age18">
+          <div class="opt-indicator"></div>
+          <div class="opt-body">
+            <strong>Age-18 Redetermination</strong>
+            <span>Uses initial adult 5-step rules — no medical improvement comparison.</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="sub-group">
+        <div class="sub-group-title">What was the final decision in your letter?</div>
+        <div class="option-grid cols-2" id="optOutcome">
+          <button type="button" class="opt-card selected" data-value="cessation">
+            <div class="opt-indicator"></div>
+            <div class="opt-body">
+              <strong>Stopped / Terminated Benefits (Cessation)</strong>
+              <span>DDS/SSA says benefits should end.</span>
+            </div>
+          </button>
+          <button type="button" class="opt-card" data-value="continuance">
+            <div class="opt-indicator"></div>
+            <div class="opt-body">
+              <strong>Continued Benefits</strong>
+              <span>Flexible steps are allowed when continuing benefits.</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="sub-group">
+        <button type="button" class="opt-card checkbox-mode" id="chkBlind">
+          <div class="opt-indicator"></div>
+          <div class="opt-body">
+            <strong>Statutory Blindness applies to this claim</strong>
+            <span>Shows blind-specific SGA thresholds ($2,830/mo in 2026; $2,950/mo in 2027) and evaluation notes.</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="callout callout-danger">
+        <strong>Two Deadlines to Know:</strong> For a medical cessation appeal, you typically have <strong>~10 days</strong> from receipt to ask for <strong>benefit continuation</strong> during the appeal, and generally <strong>60 days</strong> from receipt to file the reconsideration appeal itself.
+      </div>
+    </section>
+
+    <!-- STEP: WORK (SSDI only) -->
+    <section class="wizard-step" data-step-key="work">
+      <div class="step-kicker">Step 1 • Work &amp; Income</div>
+      <h2 class="step-title">Did the decision mention working or monthly earnings?</h2>
+      <p class="step-sub">Title II (SSDI) checks whether work exceeded Substantial Gainful Activity (SGA) before looking at medical records.</p>
+
+      <div class="option-grid" id="optWorkDecision">
+        <button type="button" class="opt-card selected" data-value="none">
+          <div class="opt-indicator"></div>
+          <div class="opt-body">
+            <strong>Not working above the monthly limit</strong>
+            <span>Review moved straight to medical steps.</span>
+          </div>
+        </button>
+        <button type="button" class="opt-card" data-value="twp">
+          <div class="opt-indicator"></div>
+          <div class="opt-body">
+            <strong>Working, protected by Trial Work Period (TWP)</strong>
+            <span>TWP threshold: $1,210/mo (2026) or $1,270/mo (2027).</span>
+          </div>
+        </button>
+        <button type="button" class="opt-card" data-value="sga_stop">
+          <div class="opt-indicator"></div>
+          <div class="opt-body">
+            <strong>Stopped benefits for earning above SGA</strong>
+            <span>Handled by SSA (usually no DDS/DDE medical packet).</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="sub-group hidden" id="workDetailsGroup">
+        <div class="sub-group-title">Did any special work protection apply?</div>
+        <div class="option-grid" id="optWorkDetail">
+          <button type="button" class="opt-card selected" data-value="na">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>No / Verified above the limit</strong><span>None of the protections below apply.</span></div>
+          </button>
+          <button type="button" class="opt-card" data-value="uwa">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>Unsuccessful Work Attempt (UWA)</strong><span>Lasted 6 months or less and ended because of health.</span></div>
+          </button>
+          <button type="button" class="opt-card" data-value="subsidy">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>Special help (Subsidy) or out-of-pocket costs (IRWE)</strong><span>Employer gave extra help or I paid for disability work items.</span></div>
+          </button>
+        </div>
+        <div class="callout callout-warn">
+          <strong>Work-CDR Checklist:</strong> Request your 9-month TWP log, <strong>36-month Extended Period of Eligibility (EPE)</strong> dates, and 3-month grace period. If benefits ended due to work and you stop working again within 5 years, ask about <strong>Expedited Reinstatement (EXR)</strong>.
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP: LISTINGS & MEDICAL IMPROVEMENT -->
+    <section class="wizard-step" data-step-key="medical">
+      <div class="step-kicker">Medical Comparison</div>
+      <h2 class="step-title">Listings &amp; Medical Improvement (CPD vs. Today)</h2>
+      <p class="step-sub">Tell us how Social Security evaluated your medical conditions and compared them to your prior approval.</p>
+
+      <div class="sub-group-title">1. Official Medical Listings (Step 2)</div>
+      <div class="option-grid cols-2" id="optListing">
+        <button type="button" class="opt-card selected" data-value="ok">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>Checked all current conditions</strong><span>Reviewed records and test results fairly.</span></div>
+        </button>
+        <button type="button" class="opt-card" data-value="omitted">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>Left out a diagnosis or test</strong><span>Ignored newer condition or updated imaging/labs.</span></div>
+        </button>
+        <button type="button" class="opt-card" data-value="separate">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>Looked at conditions separately</strong><span>Did not consider how they combine together.</span></div>
+        </button>
+        <button type="button" class="opt-card" data-value="skip_stop">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>Skipped Step 2 on a cessation</strong><span>Never addressed Listings while stopping benefits.</span></div>
+        </button>
+      </div>
+
+      <div class="sub-group" id="mirsGroup">
+        <div class="sub-group-title">2. How did they compare your old approval (CPD) to today?</div>
+        <div class="option-grid" id="optCompare">
+          <button type="button" class="opt-card selected" data-value="ok">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>Proper side-by-side comparison</strong><span>Paired specific prior approval findings with current exams/labs.</span></div>
+          </button>
+          <button type="button" class="opt-card" data-value="no_specifics">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>Just said "medical improvement occurred"</strong><span>Did not point to specific improved exam or lab results.</span></div>
+          </button>
+          <button type="button" class="opt-card" data-value="sub_judgment">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>Findings unchanged, just rated less severe</strong><span>New DDS doctor re-interpreted the same evidence.</span></div>
+          </button>
+          <button type="button" class="opt-card" data-value="missing_cpd">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>Prior approval file missing / not reconstructed</strong><span>Lost baseline file without following reconstruction rules.</span></div>
+          </button>
+          <button type="button" class="opt-card" data-value="wrong_cond">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>Compared the wrong condition</strong><span>Based improvement on a newer issue instead of the original CPD condition.</span></div>
+          </button>
+        </div>
+      </div>
+
+      <div class="sub-group" id="excGroup">
+        <div class="sub-group-title">3. Did they stop benefits using a rare exception (without improvement)?</div>
+        <div class="option-grid cols-2" id="optException">
+          <button type="button" class="opt-card selected" data-value="none">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>No exception used</strong><span>Either claimed improvement or continued benefits.</span></div>
+          </button>
+          <button type="button" class="opt-card" data-value="unproven">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>Used an exception without proper proof/notice</strong><span>E.g., missed exam, refusal of treatment, or missing warning letter.</span></div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP: WORK CAPACITY & LIMITS -->
+    <section class="wizard-step" data-step-key="limits">
+      <div class="step-kicker">Functioning &amp; Past Jobs</div>
+      <h2 class="step-title">Work Limits, Past Jobs &amp; Age Rules</h2>
+      <p class="step-sub">Check anything that applies to how Social Security rated your daily limits, past jobs, or age.</p>
+
+      <div class="sub-group-title">Real-world limits left out or downplayed (check all that apply)</div>
+      <div class="option-grid cols-2" id="optLimits">
+        <button type="button" class="opt-card checkbox-mode" data-fact="I medically need a wheelchair, walker, or cane to get around safely.">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>Wheelchair, walker, or cane</strong><span>Rated me for standing/walking jobs despite needing a mobility aid.</span></div>
+        </button>
+        <button type="button" class="opt-card checkbox-mode" data-fact="I need extra rest breaks, to elevate my legs, or to avoid heavy strain due to fatigue/heart limits.">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>Stamina, fatigue, or breaks</strong><span>Heart limits, leg elevation, or unscheduled rest breaks ignored.</span></div>
+        </button>
+        <button type="button" class="opt-card checkbox-mode" data-fact="I struggle with concentration, work stress, being around others, or missing 2 or more days a month.">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>Focus, stress, or attendance</strong><span>Mental health limits, social trouble, or absenteeism left out.</span></div>
+        </button>
+        <button type="button" class="opt-card checkbox-mode" data-fact="I have difficulty using my hands/fingers, reaching overhead, stooping, or working near hazards.">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>Hands, reaching, or hazards</strong><span>Postural, fine-motor, or safety limits omitted.</span></div>
+        </button>
+      </div>
+
+      <div class="sub-group">
+        <div class="sub-group-title">Past jobs (PRW) &amp; treating doctor opinions</div>
+        <div class="option-grid cols-2" id="optPrwIssues">
+          <button type="button" class="opt-card checkbox-mode" data-value="old_job">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>Used a job older than 5 years</strong><span>Or counted part-time / low-pay work (SSR 24-2p 5-year rule).</span></div>
+          </button>
+          <button type="button" class="opt-card checkbox-mode" data-value="ignored_doc">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>Ignored my treating doctor's limits</strong><span>Dismissed doctor opinion without explaining why.</span></div>
+          </button>
+          <button type="button" class="opt-card checkbox-mode" data-value="grid_age">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>Age 50+ or 55+ at review</strong><span>Check whether Medical-Vocational Grid Rules favor a continuance.</span></div>
+          </button>
+          <button type="button" class="opt-card checkbox-mode" data-value="not_severe">
+            <div class="opt-indicator"></div>
+            <div class="opt-body"><strong>Called conditions "not severe"</strong><span>Despite clear limits on everyday work tasks.</span></div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP: DDE AUDIT & TEXT ANALYZER -->
+    <section class="wizard-step" data-step-key="dde">
+      <div class="step-kicker">Optional Deep Check</div>
+      <h2 class="step-title">DDE File Audit &amp; Text Scanner</h2>
+      <p class="step-sub">If you have your Disability Determination Explanation (DDE), check any missing parts or paste text to scan.</p>
+
+      <div class="option-grid cols-2" id="optDde">
+        <button type="button" class="opt-card checkbox-mode" data-value="no_cpd">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>No Prior CPD / CDRs</strong><span>Check if initial claim, Age-18, or no baseline exists.</span></div>
+        </button>
+        <button type="button" class="opt-card checkbox-mode" data-value="missing_side">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>Missing CPD Side-by-Side</strong><span>Does not pair old findings against current findings.</span></div>
+        </button>
+        <button type="button" class="opt-card checkbox-mode" data-value="sparse_fofae">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>Sparse / Boilerplate FOFAE</strong><span>No explanation of how or why findings improved.</span></div>
+        </button>
+        <button type="button" class="opt-card checkbox-mode" data-value="missing_416">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>Missing Form SSA-416-UF</strong><span>No medical consultant Listing or severity sign-off.</span></div>
+        </button>
+        <button type="button" class="opt-card checkbox-mode" data-value="missing_mirs">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>Missing MIRS vs. Current RFC</strong><span>Only one RFC instead of separate CPD-only and Current RFCs.</span></div>
+        </button>
+        <button type="button" class="opt-card checkbox-mode" data-value="cherry">
+          <div class="opt-indicator"></div>
+          <div class="opt-body"><strong>Missing Treating Records</strong><span>Relied on one snapshot exam, skipped providers on SSA-454.</span></div>
+        </button>
+      </div>
+
+      <div class="sub-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div class="sub-group-title" style="margin:0;">Optional: Paste Current DDE / FOFAE Text</div>
+          <span class="pill pill-ok">Processed locally • Nothing uploaded</span>
+        </div>
+        <p class="hint" style="margin:0 0 8px;">Remove your name and SSN first. We highlight key phrases so you can verify them in context.</p>
+        <textarea id="txtCur" placeholder="Paste text from your current DDE, FOFAE, or exam report here..."></textarea>
+      </div>
+    </section>
+
+    <!-- STEP: RESULTS -->
+    <section class="wizard-step" data-step-key="results">
+      <div class="step-kicker">Your Summary</div>
+      <h2 class="step-title">CDR Decision Error &amp; Appeal Checklist</h2>
+      <p class="step-sub">Review flagged issues below, then copy your plain-facts draft for SSA paperwork or save policy questions for a representative.</p>
+
+      <div class="callout callout-warn" style="margin-top:0; margin-bottom:16px;">
+        <strong>Keep Policy Jargon Off SSA Forms:</strong> Do <em>not</em> paste POMS, CFR, or SSR citations onto SSA-789, SSA-561-U2, or SSA-3441-BK. Use the <strong>Plain-Facts Draft</strong> box on the right for your forms.
+      </div>
+
+      <div id="issuesOut"></div>
+      <div id="snippetsOut"></div>
+
+      <div class="split-output">
+        <div class="output-box">
+          <h4>Questions for Rep / File Check <span class="pill">Personal Notes</span></h4>
+          <ul id="repNotesOut"></ul>
+          <button class="btn btn-sm no-print" style="margin-top:10px;" id="btnCopyRep">Copy Rep Notes</button>
+        </div>
+        <div class="output-box">
+          <h4>Plain-Facts Draft for SSA-3441-BK <span class="pill pill-ok">No Jargon</span></h4>
+          <ul id="plainFactsOut"></ul>
+          <button class="btn btn-sm btn-primary no-print" style="margin-top:10px;" id="btnCopyPlain">Copy Plain-Facts Draft</button>
+        </div>
+      </div>
+
+      <div style="margin-top:18px; display:flex; flex-wrap:wrap; gap:10px;" class="no-print">
+        <button class="btn" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn btn-danger" id="btnResetAll">Start Over</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- STICKY BOTTOM NAV BAR -->
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <div class="live-badge">
+        <span class="live-count" id="liveIssueCount">0</span>
+        <span id="liveIssueText">potential issues flagged so far</span>
+      </div>
+      <div class="nav-group">
+        <button class="btn" id="btnPrev">&larr; Back</button>
+        <button class="btn btn-primary" id="btnNext">Next Step &rarr;</button>
+      </div>
     </div>
-  </div>
+  </footer>
 
-  <!-- RESULTS -->
-  <div class="results-card" id="resultsCard">
-    <h2>Your CDR Decision Error &amp; Appeal Checklist</h2>
-    <p style="font-size: 0.94rem; color: var(--muted);">Review any flagged policy violations, DDE defects, and medical record patterns below. You can copy or print these notes for your <strong>personal appeal prep</strong>.</p>
-    <div class="callout-box" style="margin-top:0.65rem;">
-      <strong>Important: Keep Policy Jargon Off Your SSA Reconsideration Paperwork.</strong> Forms like <strong>SSA-789</strong>, <strong>SSA-561-U2</strong>, and <strong>SSA-3441-BK</strong> go to Social Security staff and DDS. <strong>Do not copy POMS, CFR, or SSR citations</strong> (or terms like &ldquo;substitution of judgment&rdquo; or &ldquo;DDE underdevelopment&rdquo;) onto those forms. Save policy citations for your own notes or a hearing representative/attorney. On SSA paperwork, describe only <strong>plain facts</strong>: your symptoms, daily limits, treatments, missing records, and why you cannot work.
+  <!-- SLIDE-OUT HELP & FORMS DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="helpDrawer" aria-label="Help, Dictionary and Forms">
+    <div class="drawer-head">
+      <h3>Help, Dictionary &amp; Appeal Forms</h3>
+      <button class="btn btn-sm" id="btnCloseHelp">Close &times;</button>
     </div>
-    <div class="summary-bar" id="summaryBar"></div>
-    <div id="errorsSection" style="display:none; margin-bottom:1.25rem;">
-      <h3 style="margin:0 0 0.6rem 0; color:#991b1b;">Potential Big Errors &amp; Policy Issues</h3>
-      <div id="errorsContainer"></div>
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <h4>Critical Deadlines</h4>
+        <ul>
+          <li><strong>Benefit Continuation (~10 days):</strong> Request continued payments during a medical cessation appeal within ~10 days of receiving your notice (verify exact letter date).</li>
+          <li><strong>Appeal Filing (60 days):</strong> You generally have 60 days from receipt to file your reconsideration appeal.</li>
+        </ul>
+      </div>
+      <div class="drawer-section">
+        <h4>Appeal Forms &amp; File Request (SSA-3288)</h4>
+        <ul>
+          <li><strong>SSA-789:</strong> Title II medical cessation reconsideration (includes option for a <strong>Disability Hearing Officer [DHO]</strong> conference).</li>
+          <li><strong>SSA-561-U2:</strong> Reconsideration for SSI / non-medical appeals where applicable.</li>
+          <li><strong>SSA-3441-BK:</strong> Disability Report — Appeal (update doctors, tests, daily limits).</li>
+          <li><strong>Form SSA-3288 (Fax or In Person Only):</strong> Box 8: <em>"complete medical file."</em> Box 9: <em>"I want the disability determination explanation. this is not the cessation letter."</em> Reason: <em>"I am appealing a cdr cessation and need a copy of my file."</em></li>
+        </ul>
+      </div>
+      <div class="drawer-section">
+        <h4>2026 / 2027 Key Thresholds</h4>
+        <ul>
+          <li><strong>2026:</strong> TWP $1,210/mo • Non-Blind SGA $1,690/mo • Blind SGA $2,830/mo</li>
+          <li><strong>2027:</strong> TWP $1,270/mo • Non-Blind SGA $1,770/mo • Blind SGA $2,950/mo</li>
+        </ul>
+      </div>
+      <div class="drawer-section" style="border-bottom:none;">
+        <h4>Plain-English Dictionary</h4>
+        <ul>
+          <li><strong>DDE:</strong> DDS's internal Disability Determination Explanation.</li>
+          <li><strong>CPD:</strong> Comparison Point Decision (your most recent favorable approval/continuance).</li>
+          <li><strong>FOFAE:</strong> Findings of Fact and Analysis of Evidence narrative.</li>
+          <li><strong>Form SSA-416-UF:</strong> Medical consultant evaluation for Listings or "not severe" findings.</li>
+          <li><strong>MIRS RFC vs. Current RFC:</strong> Original-conditions-only rating vs. all-current-conditions rating.</li>
+          <li><strong>Flexible Steps:</strong> DDS may skip steps <em>only</em> to continue benefits — never to stop them.</li>
+        </ul>
+      </div>
     </div>
-    <div id="notesSection" style="display:none;">
-      <h3 style="margin:0 0 0.6rem 0; color:#334155;">Notes &amp; Context</h3>
-      <div id="notesContainer"></div>
-    </div>
-    <div class="btn-row">
-      <button type="button" class="primary-btn" id="copyBtn" onclick="copyNotes()">Copy Notes</button>
-      <span class="copy-status" id="copyStatus" aria-live="polite"></span>
-      <button type="button" class="secondary-btn" onclick="window.print()">Print / Save PDF</button>
-    </div>
-  </div>
+  </aside>
 
-</main>
+  <script>
+    const $ = id => document.getElementById(id);
 
-<footer>
-  <div>Educational self-help tool based on Social Security rules (20 CFR § 404.1594 &amp; POMS DI 28005–28015). Not legal advice. Always verify exact dates and records in your official Social Security file.</div>
-  <div style="margin-top: 0.4rem;">Built for the disability community • <a href="https://ko-fi.com/perfectfifths" target="_blank" rel="noopener noreferrer">Support this free tool on Ko-fi</a></div>
-  <div style="margin-top: 0.5rem; font-size: 0.8rem;">This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.</div>
-</footer>
-
-<script>
-  function addFlag(container, level, title, body) {
-    const div = document.createElement('div');
-    div.className = 'flag-item ' + (level === 'high' ? 'flag-high' : 'flag-note');
-    div.innerHTML = `<div class="flag-title">${title}</div><div class="flag-body">${body}</div>`;
-    container.appendChild(div);
-  }
-
-  function runAudit() {
-    const errorsContainer = document.getElementById('errorsContainer');
-    const notesContainer = document.getElementById('notesContainer');
-    const errorsSection = document.getElementById('errorsSection');
-    const notesSection = document.getElementById('notesSection');
-    const summaryBar = document.getElementById('summaryBar');
-    errorsContainer.innerHTML = '';
-    notesContainer.innerHTML = '';
-    summaryBar.innerHTML = '';
-    errorsSection.style.display = 'none';
-    notesSection.style.display = 'none';
-
-    const counts = { high: 0, note: 0 };
-    const pushFlag = (level, title, body) => {
-      if (level === 'high') {
-        counts.high += 1;
-        addFlag(errorsContainer, 'high', title, body);
-      } else {
-        counts.note += 1;
-        addFlag(notesContainer, 'note', title, body);
-      }
+    const state = {
+      program: 'ssdi',
+      outcome: 'cessation',
+      blind: false,
+      workDecision: 'none',
+      workDetail: 'na',
+      listing: 'ok',
+      compare: 'ok',
+      exception: 'none',
+      limits: new Set(),
+      prwIssues: new Set(),
+      dde: new Set(),
+      stepIndex: 0
     };
 
-    const programType = document.getElementById('programType').value;
-    const outcome = document.getElementById('overallOutcome').value;
-    const isCessation = outcome === 'cessation';
+    const STEP_LABELS = {
+      setup: 'Setup',
+      work: 'Work & Income',
+      medical: 'Medical Comparison',
+      limits: 'Work Limits & PRW',
+      dde: 'DDE & Scanner',
+      results: 'Results'
+    };
 
-    const s1Dec = document.getElementById('step1Decision').value;
-    const s1Det = document.getElementById('step1Details').value;
-    const s2Dec = document.getElementById('step2Decision').value;
-    const s2Rev = document.getElementById('step2Review').value;
-    const s3Dec = document.getElementById('step3Decision').value;
-    const s3Comp = document.getElementById('step3Compare').value;
-    const s4Dec = document.getElementById('step4Decision').value;
-    const cpdLvl = document.getElementById('cpdLevel').value;
-    const curLvl = document.getElementById('currentLevel').value;
-    const s5Dec = document.getElementById('step5Decision').value;
-    const s5Rul = document.getElementById('step5Rules').value;
-    const s6Dec = document.getElementById('step6Decision').value;
-    const s6Rev = document.getElementById('step6Review').value;
-    const s7Dec = document.getElementById('step7Decision').value;
-    const s7Rev = document.getElementById('step7Review').value;
-    const s8Dec = document.getElementById('step8Decision').value;
-    const ageGrid = document.getElementById('ageGrid').value;
-
-    const limDevice = document.getElementById('limDevice').checked;
-    const limFatigue = document.getElementById('limFatigue').checked;
-    const limMental = document.getElementById('limMental').checked;
-    const limPostural = document.getElementById('limPostural').checked;
-
-    const ddeNoSideBySide = document.getElementById('ddeNoSideBySide').checked;
-    const ddeSparseFofae = document.getElementById('ddeSparseFofae').checked;
-    const ddeSparse416 = document.getElementById('ddeSparse416').checked;
-    const ddeMissingMirsRfc = document.getElementById('ddeMissingMirsRfc').checked;
-    const ddeMissingRecords = document.getElementById('ddeMissingRecords').checked;
-
-    const cpdText = document.getElementById('cpdText').value.trim();
-    const curText = document.getElementById('currentText').value.trim();
-
-    // Program routing context
-    if (programType === 'ssi_adult') {
-      pushFlag('med', 'Title XVI (SSI Adult) — 7-Step CDR Rules (20 CFR § 416.994)',
-        'SSI adult CDRs omit Step 1 SGA work cessation (1619 rules apply instead) and evaluate MIRS across 7 steps. Verify any work-related action separately from medical cessation.');
-    } else if (programType === 'ssi_child') {
-      pushFlag('med', 'Title XVI (SSI Child) — MIE / Functional Equivalence Check',
-        'Child CDRs use Medical Improvement Not Expected (MIE) and domain-level functioning rather than adult RFC/Grid rules.');
-    } else if (programType === 'age_18') {
-      pushFlag('med', 'Age-18 Redetermination — Initial Adult Rules Apply',
-        'Age-18 redeterminations are evaluated under initial disability rules (no MIRS/CPD comparison required), so a blank side-by-side comparison is expected. Double-check any MIRS/CPD citations in the DDE.');
+    function getActiveSteps() {
+      const steps = ['setup'];
+      if (state.program === 'ssdi') steps.push('work');
+      steps.push('medical');
+      if (state.program !== 'ssi_child') steps.push('limits');
+      steps.push('dde', 'results');
+      return steps;
     }
 
-    if (isCessation) {
-      pushFlag('med', 'Cessation Timing & 10-Day Continuation Reminder (POMS DI 28005.205)',
-        'Confirm the cessation month and whether you requested benefit continuation during appeal (generally within 10 days of receiving the notice).');
-    }
+    function computeEvaluation() {
+      const issues = [];
+      const repNotes = [];
+      const plainFacts = [];
 
-    // 1. Flexible Steps vs Illegal Skipping
-    if (!isCessation) {
-      pushFlag(
-        'ok',
-        'Valid POMS Flexible Step Path (POMS DI 28005.005C)',
-        'Because your benefits were continued, Social Security is allowed to use flexible steps (such as skipping Step 2 Listings to find No Medical Improvement at Step 3, skipping a CPD side-by-side when you meet a current Listing at Step 2, or skipping Steps 3–4 to continue benefits under Grid Rules).'
-      );
-    } else if (s2Dec === 'skipped_cessation' || s3Dec === 'skipped_cessation') {
-      pushFlag(
-        'high',
-        'Illegal Step-Skipping in a Cessation Decision (POMS DI 28005.005C)',
-        'Flexible steps are ONLY allowed to continue benefits. Social Security cannot skip Step 2 (Listings) or Step 3 (Medical Improvement) when terminating benefits.'
-      );
-    }
-
-    // 2. Step 1 Errors & Work-Termination Scope Note
-    if (s1Dec === 'stopped_sga') {
-      pushFlag(
-        'med',
-        'Work Termination Scope Note: Medical DDE/CPD Flags May Not Apply',
-        'If your cessation is purely for work/SGA rather than medical improvement, DDS medical-review items (DDE, FOFAE, CPD side-by-side) are usually not the primary appeal grounds. Focus on your SGA worksheet, TWP/EPE dates, and wage/IRWE/subsidy calculations.'
-      );
-    }
-    if (s1Dec === 'stopped_sga' && (s1Det === 'uwa' || s1Det === 'subsidy')) {
-      pushFlag(
-        'high',
-        'Step 1 Work Rule Error (20 CFR § 404.1594(f)(1))',
-        s1Det === 'uwa'
-          ? 'Work lasting 6 months or less that ended or dropped below SGA due to your medical condition may qualify as an Unsuccessful Work Attempt (UWA) and cannot be used to stop benefits.'
-          : 'Special employer accommodations (subsidies) or Impairment-Related Work Expenses (IRWE) must be deducted before deciding if your countable earnings exceed the SGA limit.'
-      );
-    }
-
-    // 3. Step 2 Errors
-    if (s2Rev === 'missed_dx' || s2Rev === 'no_combine') {
-      pushFlag(
-        'high',
-        'Step 2 Current Listing Evaluation Error (20 CFR § 404.1594(f)(2))',
-        'At Step 2, Social Security must evaluate ALL current impairments (including new diagnoses) and consider whether their combined effects medically equal a Listing.'
-      );
-    }
-
-    // 4. Step 3 Errors
-    if (s3Comp === 'lost_cpd') {
-      pushFlag('high', 'Missing Prior File (CPD) Without Proper Reconstruction (POMS DI 28035.020)',
-        'If your prior approval file was lost, Social Security must follow strict reconstruction rules before claiming Medical Improvement. Without the CPD baseline, MI cannot be legally established.');
-    }
-    if (s3Comp === 'conclusory') {
-      pushFlag('high', 'Unsupported "Conclusory" Medical Improvement Claim (20 CFR § 404.1594(b)(1))',
-        'Social Security cannot simply state that medical improvement occurred. They must cite specific improvements in symptoms, signs, or laboratory findings present at your Comparison Point Decision (CPD).');
-    }
-    if (s3Comp === 'soj') {
-      pushFlag('high', 'Prohibited Substitution of Judgment / "False MI" (POMS DI 28005.007)',
-        'When clinical signs, imaging, and lab findings are essentially unchanged since your last approval, a new DDS reviewer is strictly prohibited from re-rating the same findings as less severe and calling it Medical Improvement.');
-    }
-    if (s3Comp === 'new_cond') {
-      pushFlag('high', 'Wrong Condition Used for Medical Improvement (20 CFR § 404.1594(b)(1))',
-        'Medical improvement must be shown in the specific impairment(s) present at your Comparison Point Decision (CPD)—not a separate condition.');
-    }
-
-    // 5. Step 4 Errors
-    if (s3Dec === 'yes_mi' && s4Dec === 'related' && cpdLvl === curLvl && cpdLvl !== 'listing' && cpdLvl !== 'unknown') {
-      pushFlag('high', 'Step 4 Work Capacity (RFC) Did Not Actually Increase (20 CFR § 404.1594(b)(3))',
-        'You selected the exact same work capacity level today as at your prior approval. Even if minor symptoms improved, MI is NOT related to your ability to work unless your MIRS RFC actually increased.');
-    }
-    if (cpdLvl === 'listing' && s4Dec === 'related' && ddeSparse416) {
-      pushFlag('high', 'Prior Listing Not Properly Re-Evaluated at Step 4 (POMS DI 28015.050)',
-        'Because your prior approval was based on meeting/equaling a Listing, DDS must evaluate whether your CPD impairment still meets or equals that PRIOR Listing (even if the Listing was later revised or deleted) before moving past Step 4.');
-    }
-
-    // 6. Step 5 Errors
-    if ((s3Dec === 'no_mi' || s4Dec === 'not_related') && s5Dec === 'none_continue' && isCessation) {
-      pushFlag('high', 'Mandatory Continuance Violated at Step 5 (20 CFR § 404.1594(f)(5))',
-        'When there is NO medical improvement (or improvement did not increase your ability to work) and no Group I or Group II exception applies, Social Security MUST continue your benefits at Step 5.');
-    }
-    if (s5Rul === 'improper') {
-      pushFlag('high', 'Improper Use of Step 5 Exception (20 CFR § 404.1594(d)–(e))',
-        'Group I and Group II exceptions require strict proof, written notice/opportunity to comply, and consideration of good cause (such as inability to afford treatment or medical contraindications).');
-    }
-
-    // 7. Step 6 Errors
-    if (s6Dec === 'not_severe' || s6Rev === 'wrong_nonsev' || s6Rev === 'ignored_new') {
-      pushFlag('high', 'Step 6 Combined Severity Error (20 CFR § 404.1594(f)(6))',
-        'At Step 6, Social Security must evaluate ALL current impairments together (original + new). Calling impairments "not severe" is an error if they have more than a minimal effect on basic work activities.');
-    }
-
-    // 8. Step 7 Errors
-    if (s7Dec === 'can_prw' && s7Rev === 'old_job') {
-      pushFlag('high', 'Step 7 Past Relevant Work Rule Error (20 CFR § 404.1560(b)(1) / SSR 24-2p)',
-        'Under the 5-year lookback rule, jobs performed more than 5 years ago—or work that did not reach SGA earnings / meet duration criteria—do not qualify as Past Relevant Work.');
-    }
-    if (s7Rev === 'ignored_dr' || limDevice || limFatigue || limMental || limPostural) {
-      const omitted = [];
-      if (s7Rev === 'ignored_dr') omitted.push('treating doctor opinions');
-      if (limDevice) omitted.push('medically required assistive device (wheelchair/walker/cane)');
-      if (limFatigue) omitted.push('fatigue/rest breaks/leg elevation');
-      if (limMental) omitted.push('concentration/stress/attendance limits');
-      if (limPostural) omitted.push('hand/postural/environmental limits');
-      pushFlag('high', 'Incomplete Residual Functional Capacity (RFC) at Step 7 (SSR 96-8p)',
-        'Your RFC must reflect all supported functional limitations in the record. Leaving out ' + omitted.join(', ') + ' invalidates the job findings at Steps 7 and 8.');
-    }
-
-    // 9. Step 8 Grid Rule Errors
-    if (s8Dec === 'other_work' && ageGrid !== 'under50') {
-      if ((ageGrid === '50_54' && curLvl === 'sedentary') ||
-          (ageGrid === '55_plus' && (curLvl === 'sedentary' || curLvl === 'light')) ||
-          (ageGrid === '55_no_hs' && (curLvl === 'sedentary' || curLvl === 'light' || curLvl === 'medium'))) {
-        pushFlag('high', 'Favorable Medical-Vocational "Grid Rule" Missed at Step 8 (20 CFR Part 404, Subpart P, App. 2)',
-          'Based on your age, education/skill profile, and assigned work level (' + curLvl.toUpperCase() + '), Social Security\'s Grid Rules direct a finding of DISABLED (Benefits Continue).');
+      // Flexible / skipped step checks
+      if (state.outcome === 'cessation' && state.listing === 'skip_stop') {
+        issues.push({ level: 'danger', title: 'Skipped Step 2 Listing Check on a Cessation', body: 'DDS may only skip Step 2 to continue benefits (POMS DI 28005.005C). Skipping it on a cessation is a procedural defect.' });
+        repNotes.push('Did DDS skip the Step 2 Listing comparison even though this was a cessation?');
       }
-    }
-
-    // 10. DDE Underdevelopment Flags
-    const suppressMirsDde = (outcome === 'continuance_listing' || outcome === 'continuance_voc');
-    if (!suppressMirsDde) {
-      if (ddeNoSideBySide) {
-        pushFlag('high', 'DDE Underdevelopment: Missing/Inadequate CPD Side-by-Side Comparison (POMS DI 28010.050A)',
-          'The DDE must display a side-by-side comparison of specific symptoms, signs, and laboratory findings from the CPD against current evidence.');
+      if (state.listing === 'omitted') {
+        issues.push({ level: 'warn', title: 'Missing Diagnosis or Updated Test Results', body: 'DDS must evaluate all current impairments and updated diagnostic evidence.' });
+        repNotes.push('Which newer diagnoses or recent lab/imaging results were missing from the DDE?');
+        plainFacts.push('My decision left out a newer diagnosis and/or recent test results from my doctors.');
+      } else if (state.listing === 'separate') {
+        issues.push({ level: 'warn', title: 'Combined Effect Not Evaluated', body: 'Conditions must be evaluated in combination, not solely in isolation.' });
+        repNotes.push('Did the DDE analyze how all physical and mental impairments combine to limit functioning?');
       }
-      if (ddeSparseFofae) {
-        pushFlag('high', 'DDE Underdevelopment: Sparse or Conclusory FOFAE Narrative (POMS DI 28010.050A)',
-          'The Findings of Fact and Analysis of Evidence (FOFAE) must bridge the medical records to the conclusion by explaining specifically how and why medical improvement occurred.');
-      }
-      if (ddeMissingMirsRfc) {
-        pushFlag('high', 'DDE Underdevelopment: Missing MIRS RFC vs. Current RFC Separation (POMS DI 28015.300)',
-          'When the CPD was a medical-vocational allowance, DDS must complete a MIRS RFC (evaluating ONLY CPD impairments) to test Step 4 relatedness before completing a Current RFC (all impairments) at Step 6.');
-      }
-    }
-    if (ddeSparse416) {
-      pushFlag('high', 'DDE Underdevelopment: Missing or Sparse Form SSA-416-UF (POMS DI 28010.050A.2)',
-        'Form SSA-416-UF is required to document medical consultant evaluation of Listings and non-severe impairment determinations.');
-    }
-    if (ddeMissingRecords) {
-      pushFlag('high', 'DDE Underdevelopment: Incomplete Longitudinal Record Development (POMS DI 28005.005A.1)',
-        'DDS is required to obtain records from all treating sources identified on the SSA-454 and evaluate longitudinal severity.');
-    }
 
-    // 11. Medical Record & DDE Text Analyzer
-    if (cpdText || curText) {
-      analyzeMedicalTexts(pushFlag, cpdText, curText, {
-        curLvl,
-        s7Dec,
-        s7Rev,
-        limDevice,
-        limFatigue,
-        limMental,
-        limPostural
-      });
-    }
-
-    const totalFlags = counts.high + counts.note;
-    if (totalFlags === 0 && isCessation) {
-      pushFlag('med', 'No Specific Procedural Box Checked — Double-Check Your Raw DDE & Medical Records',
-        'Request your full electronic folder (eFolder / DDE) from Social Security to verify that your CPD records were compared side-by-side and that treating-source limits were included.');
-    }
-
-    if (counts.high > 0) errorsSection.style.display = 'block';
-    if (counts.note > 0) notesSection.style.display = 'block';
-
-    summaryBar.innerHTML = `
-      <span class="summary-pill high">Big Errors: ${counts.high}</span>
-      <span class="summary-pill note">Notes &amp; Context: ${counts.note}</span>
-    `;
-
-    const resultsCard = document.getElementById('resultsCard');
-    resultsCard.style.display = 'block';
-    try {
-      resultsCard.scrollIntoView({ behavior: 'auto', block: 'start' });
-    } catch (e) {
-      window.scrollTo(0, resultsCard.offsetTop);
-    }
-  }
-
-  function analyzeMedicalTexts(pushFlag, cpdRaw, curRaw, rfcCtx = {}) {
-    const cpd = cpdRaw.toLowerCase();
-    const cur = curRaw.toLowerCase();
-
-    const miPatterns = [
-      { regex: /\b(normal range|within normal limits|wnl|normalized|resolved|resolution of|healed|no longer present)\b/gi, label: 'Normalizing labs/signs or resolved clinical findings' },
-      { regex: /\b(5\/5 strength|full motor strength|full range of motion|full rom|negative straight leg|normal gait|ambulates independently|no assistive device)\b/gi, label: 'Improved motor strength, ROM, or gait findings' },
-      { regex: /\b(well[- ]controlled|asymptomatic|much improved|significant improvement|marked improvement|remission)\b/gi, label: 'Provider notes describing improvement, remission, or symptom control' },
-      { regex: /\b(discontinued|tapered off|off medications|no longer taking|stopped physical therapy|discharged from)\b/gi, label: 'Treatment or medication de-escalation' }
-    ];
-
-    const foundMiClues = [];
-    let hasWnl = false;
-    if (cur) {
-      hasWnl = /\b(wnl|within normal limits)\b/i.test(cur);
-      miPatterns.forEach(p => {
-        const matches = cur.match(p.regex);
-        if (matches) {
-          const unique = [...new Set(matches.map(m => m.toLowerCase()))].slice(0, 3);
-          foundMiClues.push(`${p.label} ("${unique.join('", "')}")`);
+      // Work / SGA checks (SSDI)
+      if (state.program === 'ssdi' && state.workDecision === 'sga_stop') {
+        if (state.workDetail === 'uwa') {
+          issues.push({ level: 'danger', title: 'Possible Unsuccessful Work Attempt (UWA)', body: 'Work lasting 6 months or less that stopped due to your health should generally not count as SGA.' });
+          repNotes.push('Was this short work period evaluated as an Unsuccessful Work Attempt (UWA)?');
+          plainFacts.push('My recent work lasted 6 months or less and ended because of my health conditions.');
         }
+        if (state.workDetail === 'subsidy') {
+          issues.push({ level: 'warn', title: 'Check Subsidy / IRWE Deductions', body: 'Employer special help or out-of-pocket disability-related work expenses must be deducted before deciding SGA.' });
+          repNotes.push('Did SSA subtract documented subsidies or Impairment-Related Work Expenses (IRWE)?');
+          plainFacts.push('I had special help at work and/or paid out-of-pocket for disability-related work expenses.');
+        }
+      }
+
+      // Statutory blindness note
+      if (state.blind) {
+        repNotes.push('Confirm blind-specific evaluation rules and higher blind SGA thresholds ($2,830/mo 2026; $2,950/mo 2027) were applied.');
+      }
+
+      // MIRS / CPD comparison (non-Age-18)
+      if (state.program !== 'age18') {
+        if (state.compare === 'no_specifics') {
+          issues.push({ level: 'danger', title: 'Unsupported "Medical Improvement" Statement', body: 'DDS must cite specific decreases in the severity of symptoms, signs, or lab findings — not a boilerplate statement.' });
+          repNotes.push('Which exact clinical findings or lab values improved between the CPD and today?');
+        } else if (state.compare === 'sub_judgment') {
+          issues.push({ level: 'danger', title: 'Possible Substitution of Judgment', body: 'Unchanged exam/lab findings rated less severely by a new reviewer do not establish medical improvement.' });
+          repNotes.push('Did the current reviewer re-rate unchanged CPD exam findings as less severe?');
+        } else if (state.compare === 'missing_cpd') {
+          issues.push({ level: 'danger', title: 'Missing Prior Approval (CPD) File Not Reconstructed', body: 'If the CPD file is lost, DDS must follow reconstruction procedures before finding medical improvement.' });
+          repNotes.push('Where is the reconstructed CPD summary documenting baseline medical findings?');
+        } else if (state.compare === 'wrong_cond') {
+          issues.push({ level: 'danger', title: 'Improvement Based on Wrong Condition', body: 'Medical improvement must be shown in the impairment(s) that formed the basis of the prior CPD.' });
+          repNotes.push('Did DDS incorrectly compare a newer condition instead of the original CPD condition?');
+        }
+        if (state.exception === 'unproven') {
+          issues.push({ level: 'danger', title: 'Unproven Exception or Missing Notice', body: 'Exceptions to continuing benefits require documented proof, written warnings, and good-cause review.' });
+          repNotes.push('Did DDS document written warnings and good-cause findings before applying a cessation exception?');
+        }
+      }
+
+      // PRW / Limits
+      if (state.prwIssues.has('old_job')) {
+        issues.push({ level: 'danger', title: 'Past Relevant Work (PRW) 5-Year Rule Issue', body: 'Under SSR 24-2p, SSA generally looks only at substantial gainful work performed within the past 5 years.' });
+        repNotes.push('Verify whether the past job cited in the decision falls within the 5-year PRW window.');
+      }
+      if (state.prwIssues.has('ignored_doc')) {
+        issues.push({ level: 'warn', title: 'Treating Doctor Limits Not Explained', body: 'DDS must explain how persuasive they found medical opinions (supportability and consistency).' });
+        repNotes.push('Why did the DDE discount the treating physician opinion without explaining supportability/consistency?');
+      }
+      if (state.prwIssues.has('grid_age')) {
+        issues.push({ level: 'warn', title: 'Check Age-Based Grid Rules (50+ / 55+)', body: 'Medical-Vocational Grid Rules may direct a favorable continuance depending on education and transferable skills.' });
+        repNotes.push('Confirm whether the Medical-Vocational Grid Rules (age 50+/55+) were applied accurately.');
+      }
+      if (state.prwIssues.has('not_severe')) {
+        issues.push({ level: 'warn', title: 'Severity Concern ("Not Severe" Finding)', body: 'All current impairments together must be assessed for whether they significantly limit work activity.' });
+        plainFacts.push('My symptoms make it hard to complete full-time daily work tasks.');
+      }
+      state.limits.forEach(f => plainFacts.push(f));
+
+      // DDE Audit
+      const noCpd = state.dde.has('no_cpd') || state.program === 'age18';
+      if (!noCpd && state.dde.has('missing_side')) {
+        issues.push({ level: 'danger', title: 'Missing CPD Side-by-Side Comparison', body: 'A required adult CDR DDE should pair specific CPD findings against current findings.' });
+        repNotes.push('Is the CPD vs. Current side-by-side comparison missing or blank in the DDE?');
+      }
+      if (state.dde.has('sparse_fofae')) {
+        issues.push({ level: 'warn', title: 'Sparse or Boilerplate FOFAE Narrative', body: 'The FOFAE should explain how and why the medical evidence supports the determination.' });
+      }
+      if (state.dde.has('missing_416')) {
+        issues.push({ level: 'warn', title: 'Missing or Sparse Form SSA-416-UF', body: 'Check whether the medical consultant signed off on Listings or "not severe" findings.' });
+      }
+      if (state.dde.has('missing_mirs') && state.program !== 'age18' && state.program !== 'ssi_child') {
+        issues.push({ level: 'warn', title: 'Missing MIRS RFC vs. Current RFC Separation', body: 'When approved on work limits, DDS should separate the MIRS RFC (CPD-only) from the Current RFC.' });
+      }
+      if (state.dde.has('cherry')) {
+        issues.push({ level: 'warn', title: 'Missing Treating Records / Snapshot Exam', body: 'List every provider, test date, and visit not included in your file.' });
+        plainFacts.push('Some of my treating doctors and recent test records were not included in the review.');
+      }
+
+      // Live counter
+      const cnt = issues.length;
+      const badge = $('liveIssueCount');
+      badge.textContent = cnt;
+      badge.classList.toggle('has-issues', cnt > 0);
+      $('liveIssueText').textContent = cnt === 1 ? 'potential issue flagged so far' : 'potential issues flagged so far';
+
+      return { issues, repNotes, plainFacts };
+    }
+
+    function renderResults() {
+      const { issues, repNotes, plainFacts } = computeEvaluation();
+      $('issuesOut').innerHTML = issues.length
+        ? issues.map(i => `<div class="issue-card ${i.level === 'warn' ? 'warn' : ''}"><h4>${i.title}</h4><p>${i.body}</p></div>`).join('')
+        : `<div class="callout callout-ok" style="margin-top:0;">No major procedural or DDE defects were flagged based on your selections. Still compare every page of your official file before filing your appeal.</div>`;
+
+      // Snippet scanner
+      const curTxt = $('txtCur').value || '';
+      const patterns = [
+        { label: 'Boilerplate Improvement Language', regex: /.{0,30}(medical improvement (?:has )?occurred|condition has improved).{0,35}/gi, note: 'Does the text cite specific improved exam or lab findings?' },
+        { label: 'Unchanged / Stable Findings', regex: /.{0,30}(no (?:significant )?(?:change|improvement)|unchanged|remains severe).{0,35}/gi, note: 'Confirm whether this refers to the original CPD condition.' },
+        { label: 'Treatment / Access Barriers', regex: /.{0,30}(unable to afford|no insurance|side effects|cost barrier|transportation).{0,35}/gi, note: 'Treatment barriers may establish good cause.' }
+      ];
+      let snipHtml = '';
+      if (curTxt.trim()) {
+        patterns.forEach(pt => {
+          const matches = curTxt.match(pt.regex);
+          if (matches && matches.length) {
+            snipHtml += `<div class="issue-card info">
+              <h4>${pt.label} <span class="pill pill-warn">Verify in context</span></h4>
+              <p>${pt.note}</p>
+              ${matches.slice(0, 3).map(m => `<div class="snippet">"...${m.trim().replace(/</g, '&lt;')}..."</div>`).join('<br />')}
+            </div>`;
+          }
+        });
+      }
+      $('snippetsOut').innerHTML = snipHtml ? `<h3 style="margin:18px 0 8px; font-size:0.95rem;">Matched Text Snippets</h3>${snipHtml}` : '';
+
+      $('repNotesOut').innerHTML = repNotes.length
+        ? repNotes.map(n => `<li>${n}</li>`).join('')
+        : '<li>Request the complete DDE / medical file (or work-CDR worksheet) and compare dates carefully.</li>';
+
+      $('plainFactsOut').innerHTML = plainFacts.length
+        ? plainFacts.map(n => `<li>${n}</li>`).join('')
+        : '<li>Describe your current symptoms, flare-ups, doctor names, medication side effects, and why you cannot sustain full-time work.</li>';
+    }
+
+    function renderWizard() {
+      const steps = getActiveSteps();
+      if (state.stepIndex >= steps.length) state.stepIndex = steps.length - 1;
+      const currentKey = steps[state.stepIndex];
+
+      document.querySelectorAll('.wizard-step').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-step-key') === currentKey);
+      });
+
+      // Program-aware sub-groups inside Medical step
+      $('mirsGroup').classList.toggle('hidden', state.program === 'age18');
+      $('excGroup').classList.toggle('hidden', state.program === 'age18');
+      $('workDetailsGroup').classList.toggle('hidden', state.workDecision !== 'sga_stop');
+
+      // Progress bar
+      const pct = Math.round(((state.stepIndex + 1) / steps.length) * 100);
+      $('progressFill').style.width = pct + '%';
+      $('progressLabel').textContent = `Step ${state.stepIndex + 1} of ${steps.length} • ${STEP_LABELS[currentKey]}`;
+
+      // Nav buttons
+      $('btnPrev').disabled = state.stepIndex === 0;
+      $('btnPrev').style.opacity = state.stepIndex === 0 ? '0.45' : '1';
+      $('btnNext').textContent = state.stepIndex === steps.length - 2
+        ? 'See My Results →'
+        : state.stepIndex === steps.length - 1
+          ? 'Done ✓'
+          : 'Next Step →';
+
+      if (currentKey === 'results') renderResults();
+      else computeEvaluation();
+    }
+
+    // Bind single-select option grids
+    function bindRadioGrid(gridId, stateKey) {
+      $(gridId).addEventListener('click', e => {
+        const card = e.target.closest('.opt-card');
+        if (!card) return;
+        $(gridId).querySelectorAll('.opt-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        state[stateKey] = card.getAttribute('data-value');
+        if (stateKey === 'program' && state.program === 'age18') {
+          state.dde.add('no_cpd');
+          const noCpdBtn = $('optDde').querySelector('[data-value="no_cpd"]');
+          if (noCpdBtn) noCpdBtn.classList.add('selected');
+        }
+        renderWizard();
       });
     }
 
-    const barrierMatch = cur.match(/\b(cannot afford|cost|insurance denied|no insurance|lost coverage|side effects|contraindicated|waiting list|appointment not available)\b/gi);
+    bindRadioGrid('optProgram', 'program');
+    bindRadioGrid('optOutcome', 'outcome');
+    bindRadioGrid('optWorkDecision', 'workDecision');
+    bindRadioGrid('optWorkDetail', 'workDetail');
+    bindRadioGrid('optListing', 'listing');
+    bindRadioGrid('optCompare', 'compare');
+    bindRadioGrid('optException', 'exception');
 
-    if (foundMiClues.length > 0) {
-      let detail = 'Your current text contains phrases that DDS reviewers frequently cite as potential Medical Improvement (POMS DI 28010.015): <ul><li>' + foundMiClues.join('</li><li>') + '</li></ul>';
-      if (barrierMatch) {
-        detail += '<strong>Important Counter-Evidence Detected:</strong> Access/medical barriers appeared ("' + [...new Set(barrierMatch.map(m => m.toLowerCase()))].join('", "') + '"). Under SSR 16-3p and 20 CFR § 404.1594(e)(4), gaps caused by cost, insurance denial, or side effects CANNOT prove improvement or noncompliance.';
-      } else {
-        detail += '<strong>Action Tip:</strong> Check whether these notes reflect temporary fluctuation/remission (POMS DI 28010.115) or whether severe baseline deficits still prevent full-time work.';
-      }
-      pushFlag('med', 'Medical Record Scan: Potential Medical Improvement Indicators Found', detail);
-    }
+    // Blindness toggle
+    $('chkBlind').addEventListener('click', () => {
+      state.blind = !state.blind;
+      $('chkBlind').classList.toggle('selected', state.blind);
+      computeEvaluation();
+    });
 
-    const hasDisablingRfc = Boolean(
-      rfcCtx.curLvl === 'less_sed' ||
-      rfcCtx.s7Dec === 'no_work' ||
-      rfcCtx.s7Rev === 'ignored_dr' ||
-      rfcCtx.limDevice ||
-      rfcCtx.limFatigue ||
-      rfcCtx.limMental ||
-      rfcCtx.limPostural
-    );
-
-    if (hasWnl && hasDisablingRfc) {
-      pushFlag(
-        'ok',
-        'WNL vs. Disabling RFC Conflict Detected (SSR 96-8p / POMS DI 28005.007)',
-        'Your current notes include WNL / "within normal limits" language, which does not automatically override a disabling RFC (such as less-than-sedentary work, unscheduled breaks, off-task/absenteeism limits, or omitted treating-doctor restrictions). Highlight the FOFAE narrative gap and longitudinal limits.'
-      );
-    }
-
-    const ongoingSeverityMatch = cur.match(/\b(unchanged|no significant change|stable|chronic|persistent|severe|stenosis|herniation|dysplasia|tear|neuropathy|atrophy|weakness|cane|walker|wheelchair|elevate legs|lie down)\b/gi);
-    if (cur && ongoingSeverityMatch) {
-      const unique = [...new Set(ongoingSeverityMatch.map(m => m.toLowerCase()))].slice(0, 8);
-      pushFlag(
-        'ok',
-        'Medical Record Scan: Ongoing Clinical Signs & Functional Limits Detected',
-        'Your current text documents ongoing objective findings or functional limits ("' + unique.join('", "') + '"). If these match your prior approval baseline, this may indicate <strong>possible substitution of judgment (POMS DI 28005.007)</strong>.'
-      );
-    }
-
-    if (cpd && cur) {
-      const clinicalTerms = ['stenosis', 'herniation', 'radiculopathy', 'dysplasia', 'neuropathy', 'fibromyalgia', 'lupus', 'seizure', 'migraine', 'heart failure', 'copd', 'asthma', 'depression', 'anxiety', 'ptsd', 'bipolar', 'autism', 'schizophrenia', 'cane', 'walker', 'wheelchair'];
-      const shared = clinicalTerms.filter(term => cpd.includes(term) && cur.includes(term));
-      if (shared.length > 0) {
-        pushFlag(
-          'med',
-          'CPD vs. Current Comparison: Overlapping Diagnoses/Findings (' + shared.join(', ') + ')',
-          'Both your prior approval text and current text document: <strong>' + shared.join(', ') + '</strong>. Verify that the DDE side-by-side comparison pairs exact measurements/severity from your CPD against today\'s records.'
-        );
-      }
-    }
-
-    if (cur) {
-      const ddeRedFlags = [];
-      if (cur.includes('medical improvement occurred') && cur.length < 450) {
-        ddeRedFlags.push('Short/conclusory statement of "medical improvement occurred" without detailed comparative analysis (potential sparse FOFAE).');
-      }
-      if (/\b(cpd file not available|prior folder lost|cpd missing|unable to locate cpd)\b/i.test(cur)) {
-        ddeRedFlags.push('References a missing/unavailable CPD file — verify POMS DI 28035.020 reconstruction steps.');
-      }
-      if (/\b(one-time|consultative exam|ce examiner|not supported by objective|subjective complaints only)\b/i.test(cur)) {
-        ddeRedFlags.push('Relies on a one-time Consultative Exam or dismisses symptoms without longitudinal evaluation (SSR 16-3p / POMS DI 28005.005A.1).');
-      }
-      if (ddeRedFlags.length > 0) {
-        pushFlag('high', 'DDE / Decision Text Red-Flag Phrases Detected', '<ul><li>' + ddeRedFlags.join('</li><li>') + '</li></ul>');
-      }
-    }
-  }
-
-  function loadSampleDde(ev) {
-    if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
-    const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
-    const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
-    setVal('overallOutcome', 'cessation');
-    setVal('step3Compare', 'soj');
-    setChk('ddeNoSideBySide', true);
-    setChk('ddeSparseFofae', true);
-    setVal('cpdText', 'MRI lumbar spine: L4-L5 disc herniation with stenosis and radiculopathy. Uses cane for balance.');
-    setVal('currentText', 'Medical improvement occurred. CE examiner noted 5/5 strength in one visit, though cane and stenosis remain unchanged.');
-    runAudit();
-  }
-
-  document.addEventListener('DOMContentLoaded', function() {
-    const sampleBtn = document.getElementById('loadSampleBtn');
-    if (sampleBtn) {
-      sampleBtn.onclick = loadSampleDde;
-    }
-  });
-
-  function copyNotes() {
-    const errorItems = document.querySelectorAll('#errorsContainer .flag-item');
-    const noteItems = document.querySelectorAll('#notesContainer .flag-item');
-    const statusEl = document.getElementById('copyStatus');
-    if (!errorItems.length && !noteItems.length) return;
-    let out = 'PERSONAL APPEAL PREP NOTES (DO NOT COPY POLICY CITATIONS ONTO SSA FORMS)\nUse plain facts about your symptoms, limits, and missing records on SSA-789 / SSA-561-U2 / SSA-3441-BK.\n=======================================================================\n\n';
-    if (errorItems.length) {
-      out += 'POTENTIAL BIG ERRORS & POLICY ISSUES\n------------------------------------\n';
-      errorItems.forEach((item, idx) => {
-        const title = item.querySelector('.flag-title').innerText;
-        const body = item.querySelector('.flag-body').innerText;
-        out += `${idx + 1}. ${title}\n${body}\n\n`;
+    // Multi-select grids
+    function bindMultiGrid(gridId, setObj, attr) {
+      $(gridId).addEventListener('click', e => {
+        const card = e.target.closest('.opt-card');
+        if (!card) return;
+        const val = card.getAttribute(attr);
+        if (setObj.has(val)) {
+          setObj.delete(val);
+          card.classList.remove('selected');
+        } else {
+          setObj.add(val);
+          card.classList.add('selected');
+        }
+        computeEvaluation();
       });
     }
-    if (noteItems.length) {
-      out += 'NOTES & CONTEXT\n---------------\n';
-      noteItems.forEach((item, idx) => {
-        const title = item.querySelector('.flag-title').innerText;
-        const body = item.querySelector('.flag-body').innerText;
-        out += `${idx + 1}. ${title}\n${body}\n\n`;
-      });
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(out).then(() => {
-        statusEl.textContent = 'Copied to clipboard!';
-      }).catch(() => {
-        statusEl.textContent = 'Copy failed — use Print / Save PDF or select text.';
-      });
-    } else {
-      statusEl.textContent = 'Clipboard unavailable — use Print / Save PDF.';
-    }
-  }
+    bindMultiGrid('optLimits', state.limits, 'data-fact');
+    bindMultiGrid('optPrwIssues', state.prwIssues, 'data-value');
+    bindMultiGrid('optDde', state.dde, 'data-value');
 
-  function clearForm() {
-    document.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
-    document.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
-    document.querySelectorAll('textarea').forEach(t => t.value = '');
-    document.getElementById('errorsContainer').innerHTML = '';
-    document.getElementById('notesContainer').innerHTML = '';
-    document.getElementById('errorsSection').style.display = 'none';
-    document.getElementById('notesSection').style.display = 'none';
-    document.getElementById('summaryBar').innerHTML = '';
-    document.getElementById('copyStatus').textContent = '';
-    document.getElementById('resultsCard').style.display = 'none';
-  }
-</script>
+    // Navigation
+    $('btnPrev').addEventListener('click', () => {
+      if (state.stepIndex > 0) {
+        state.stepIndex -= 1;
+        renderWizard();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+    $('btnNext').addEventListener('click', () => {
+      const steps = getActiveSteps();
+      if (state.stepIndex < steps.length - 1) {
+        state.stepIndex += 1;
+        renderWizard();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+    $('btnJumpResults').addEventListener('click', () => {
+      state.stepIndex = getActiveSteps().length - 1;
+      renderWizard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 
-</body></html>
+    // Help Drawer
+    const toggleDrawer = open => {
+      $('helpDrawer').classList.toggle('open', open);
+      $('drawerBackdrop').classList.toggle('open', open);
+    };
+    $('btnOpenHelp').addEventListener('click', () => toggleDrawer(true));
+    $('btnCloseHelp').addEventListener('click', () => toggleDrawer(false));
+    $('drawerBackdrop').addEventListener('click', () => toggleDrawer(false));
+
+    // Sample & Reset
+    $('btnSample').addEventListener('click', () => {
+      state.program = 'ssdi';
+      state.outcome = 'cessation';
+      state.compare = 'no_specifics';
+      state.prwIssues = new Set(['ignored_doc']);
+      state.dde = new Set(['missing_side', 'sparse_fofae']);
+      $('txtCur').value = 'FOFAE Summary: Medical improvement has occurred based on routine visit note. However, imaging shows no significant change at L4-L5 and claimant notes unable to afford physical therapy.';
+      document.querySelectorAll('#optPrwIssues .opt-card').forEach(c => c.classList.toggle('selected', state.prwIssues.has(c.getAttribute('data-value'))));
+      document.querySelectorAll('#optDde .opt-card').forEach(c => c.classList.toggle('selected', state.dde.has(c.getAttribute('data-value'))));
+      document.querySelectorAll('#optCompare .opt-card').forEach(c => c.classList.toggle('selected', c.getAttribute('data-value') === 'no_specifics'));
+      state.stepIndex = getActiveSteps().length - 1;
+      renderWizard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    $('btnResetAll').addEventListener('click', () => location.reload());
+
+    // Copy helpers
+    function copyList(id, label) {
+      const text = [...$(id).querySelectorAll('li')].map(li => '• ' + li.textContent).join('\n');
+      navigator.clipboard.writeText(text).then(() => alert(label + ' copied!'));
+    }
+    $('btnCopyRep').addEventListener('click', () => copyList('repNotesOut', 'Rep / File Check notes'));
+    $('btnCopyPlain').addEventListener('click', () => copyList('plainFactsOut', 'Plain-Facts Draft'));
+
+    // Init
+    renderWizard();
+  </script>
+</body>
+</html>

@@ -592,20 +592,20 @@
       const cessation = state.outcome === 'cessation';
       if (state.track === 'SSDI') {
         return cessation
-          ? 'Likely forms: SSA-789 (medical cessation right-to-appear) + SSA-3441-BK • ~10 days for benefit continuation, 60 days to appeal.'
-          : 'Likely forms: SSA-561-U2 / SSA-3441-BK (verify notice type) • Generally 60 days to appeal.';
+          ? 'Forms: SSA-789 (medical cessation right-to-appear) + SSA-3441-BK • ~10 days from receipt for continuation, 60 days to appeal.'
+          : 'Forms: SSA-561-U2 + SSA-3441-BK (confirm notice type) • 60 days from receipt to appeal.';
       }
       if (state.track === 'SSI_CHILD') {
         return cessation
-          ? 'Likely forms: SSA-789 (medical cessation) + SSA-3441-BK • ~10 days for continuation, 60 days to appeal.'
-          : 'Likely forms: SSA-561-U2 (SSI reconsideration) + SSA-3441-BK • ~10 days for continuation, 60 days to appeal.';
+          ? 'Forms: SSA-789 (medical cessation) + SSA-3441-BK • ~10 days from receipt for continuation, 60 days to appeal.'
+          : 'Forms: SSA-561-U2 + SSA-3441-BK • 60 days from receipt to appeal.';
       }
       if (state.track === 'SSI_ADULT') {
         return cessation
-          ? 'Likely forms: SSA-789 (if medical cessation) or SSA-561-U2 (non-medical) + SSA-3441-BK • ~10 days for continuation, 60 days to appeal.'
-          : 'Likely forms: SSA-561-U2 + SSA-3441-BK • Generally 60 days to appeal.';
+          ? 'Forms: SSA-789 (medical cessation) or SSA-561-U2 (non-medical) + SSA-3441-BK • ~10 days from receipt for continuation, 60 days to appeal.'
+          : 'Forms: SSA-561-U2 + SSA-3441-BK • 60 days from receipt to appeal.';
       }
-      return 'Age-18 Redetermination (5-step initial standard; MIRS does not apply) • Forms: SSA-561-U2 / SSA-3441-BK • Check notice for continuation window.';
+      return 'Age-18 Redetermination (5-step initial standard; MIRS does not apply) • Forms: SSA-561-U2 + SSA-3441-BK • Check notice for continuation window.';
     }
 
     // Derived selectors (never store separate copies of flags/drafts)
@@ -685,8 +685,23 @@
             <input type="checkbox" id="priorCdrCheck" ${state.hasPriorCdr ? 'checked' : ''} />
             <span><span class="option-title">Prior CDR / CPD history exists</span><span class="option-sub">Uncheck if this is your first review after an initial allowance (prevents false-positive 416-UF/CPD flags).</span></span>
           </label>
-          <div class="callout">
-            <strong>Two Deadlines:</strong> ~10 days from receipt to request benefit continuation on a medical cessation; generally 60 days to file reconsideration.
+          <div class="callout" style="margin-top:14px;">
+            <strong>Forms You Need to Appeal:</strong>
+            <ul style="margin:6px 0 0 18px;padding:0;">
+              <li><strong>SSA-789</strong> (<em>Request for Reconsideration — Disability Cessation Right To Appear</em>): Medical or blindness cessation (SSDI, SSI Adult, SSI Child).</li>
+              <li><strong>SSA-561-U2</strong> (<em>Request for Reconsideration</em>): Non-medical reconsiderations and applicable SSI/Age-18 redetermination appeals.</li>
+              <li><strong>SSA-3441-BK</strong> (<em>Disability Report — Appeal</em>): Plain-facts update on conditions, providers, and functioning.</li>
+              <li><strong>SSA-3288</strong> (<em>Consent for Release of Information</em>): Optional file/DDE/FOFAE record request for your representative.</li>
+            </ul>
+          </div>
+          <div class="callout warn">
+            <strong>How to Appeal &amp; Key Deadlines:</strong>
+            <ol style="margin:6px 0 0 18px;padding:0;">
+              <li><strong>Check receipt date:</strong> Deadlines run from receipt (5-day mail presumption unless rebutted).</li>
+              <li><strong>Protect benefits first (~10 days):</strong> On a medical cessation, request benefit continuation in writing/by phone within ~10 days of receipt if eligible.</li>
+              <li><strong>File the appeal (60 days):</strong> Submit the appeal form + SSA-3441-BK online via SSA, by mail, or at your local field office; keep proof of submission.</li>
+              <li><strong>Request the file:</strong> Ask for medical exhibits, DDE/FOFAE worksheets (when prior CDR history applies), and confirm your representative's appointment.</li>
+            </ol>
           </div>
         `;
       } else if (state.step === 1) {
@@ -726,11 +741,11 @@
         const flagged = getFlaggedRules();
         panel.innerHTML = `
           <h2>Appeal Prep Summary</h2>
-          <p class="lead">Sorted by review priority so your representative sees the strongest appeal hooks first.</p>
+          <p class="lead">Sorted by review priority so your representative sees the strongest items first.</p>
           <label style="display:block;font-weight:600;margin-bottom:6px;">Personal Notes (Plain Facts)</label>
           <textarea class="scanner" id="notesInput" style="min-height:90px;" placeholder="Add clinic dates, missed notices, or questions...">${state.notes}</textarea>
           <div class="callout" style="margin-top:14px;">
-            <strong>Active Flagged Count:</strong> ${flagged.length} item(s) ready for SSA-789 / SSA-561-U2 / SSA-3441-BK.
+            <strong>Active Possible Errors:</strong> ${flagged.length} item(s) ready for SSA-789 / SSA-561-U2 / SSA-3441-BK.
           </div>
         `;
       } else {

@@ -891,11 +891,23 @@ ${APPEAL_GUIDE_HTML}
         <span class="tier-pill">Check File: ${counts.check}</span>
         <span class="tier-pill">Worth Mentioning: ${counts.note}</span>
       `;
-      $('routingLine').textContent = getFormRouting();
-      const baseline = getBaselineContext(flagged);
+      const isComplete = state.step === STEPS.length - 1;
+      const routingEl = $('routingLine');
       const baseEl = $('baselineLine');
-      baseEl.textContent = baseline.text;
-      baseEl.classList.toggle('warn', baseline.warn);
+      if (isComplete) {
+        routingEl.style.display = '';
+        routingEl.textContent = getFormRouting();
+        const baseline = getBaselineContext(flagged);
+        baseEl.style.display = '';
+        baseEl.textContent = baseline.text;
+        baseEl.classList.toggle('warn', baseline.warn);
+      } else {
+        routingEl.style.display = 'none';
+        routingEl.textContent = '';
+        baseEl.style.display = 'none';
+        baseEl.textContent = '';
+        baseEl.classList.remove('warn');
+      }
 
       $('flagsContainer').innerHTML = flagged.length
         ? flagged.map((r) => `

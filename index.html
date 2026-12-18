@@ -49,6 +49,7 @@
       top: 0;
       z-index: 20;
       background: rgba(255, 255, 255, 0.95);
+      -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
@@ -191,6 +192,7 @@
     .option-card.gated {
       opacity: 0.45;
       pointer-events: none;
+      z-index: 60;
     }
 
     .option-card input { margin-top: 3px; }
@@ -240,11 +242,14 @@
     }
 
     .sticky-summary {
+      position: -webkit-sticky;
       position: sticky;
-      top: 104px;
+      top: 84px;
       display: grid;
       gap: 14px;
+      min-width: 0;
     }
+    .layout > * { min-width: 0; }
 
     .kpi-row {
       display: flex;
@@ -313,6 +318,7 @@
       transform: translateY(6px);
       transition: all 0.15s ease;
       pointer-events: none;
+      z-index: 60;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
@@ -369,7 +375,7 @@
           <strong>Keep Policy Jargon Off SSA Forms:</strong> Keep appeal forms focused on plain facts; your rep can cite CFR/POMS/SSR separately.
         </div>
 
-        <div id="flagsContainer" style="max-height:240px;overflow:auto;"></div>
+        <div id="flagsContainer" style="max-height:240px;overflow:auto;-webkit-overflow-scrolling:touch;"></div>
 
         <div class="toolbar" style="margin-top:8px;">
           <button type="button" id="copyRepBtn">Copy Rep Notes</button>
@@ -393,8 +399,8 @@
     </aside>
   </main>
 
-  <div class="backdrop" id="testModalBackdrop" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:40;"></div>
-  <dialog id="testCasesDialog" style="border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;max-width:680px;width:calc(100% - 32px);background:var(--surface);color:var(--text);box-shadow:0 20px 50px rgba(15,23,42,.22);">
+  <div class="backdrop" id="testModalBackdrop" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);z-index:40;"></div>
+  <dialog id="testCasesDialog" style="border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;max-width:680px;width:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;margin:auto;background:var(--surface);color:var(--text);box-shadow:0 20px 50px rgba(15,23,42,.22);z-index:50;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
       <div>
         <h2 style="margin:0;font-size:18px;">CDR Test Cases &amp; Fixture Runner</h2>
@@ -406,7 +412,7 @@
       <button type="button" class="primary" id="runAssertionsBtn">Run Self-Tests</button>
       <span id="assertionSummary" style="font-size:12.5px;align-self:center;color:var(--text-muted);"></span>
     </div>
-    <div id="testCasesList" style="display:grid;gap:10px;max-height:420px;overflow:auto;"></div>
+    <div id="testCasesList" style="display:grid;gap:10px;max-height:min(420px,55dvh);overflow:auto;-webkit-overflow-scrolling:touch;"></div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -949,14 +955,37 @@ ${APPEAL_GUIDE_HTML}
 
     function openTestCases() {
       renderTestCasesList();
+      const dlg = $('testCasesDialog');
       $('testModalBackdrop').style.display = 'block';
-      $('testCasesDialog').showModal?.();
+      try {
+        if (typeof dlg.showModal === 'function') {
+          if (!dlg.open) dlg.showModal();
+        } else {
+          dlg.setAttribute('open', '');
+        }
+      } catch (_) {
+        dlg.setAttribute('open', '');
+      }
     }
 
     function closeTestCases() {
-      $('testCasesDialog').close?.();
+      const dlg = $('testCasesDialog');
+      try {
+        if (typeof dlg.close === 'function' && dlg.open) {
+          dlg.close();
+        }
+      } catch (_) {}
+      dlg.removeAttribute('open');
       $('testModalBackdrop').style.display = 'none';
     }
+
+    $('testCasesDialog').addEventListener('cancel', (e) => {
+      e.preventDefault();
+      closeTestCases();
+    });
+    $('testCasesDialog').addEventListener('close', () => {
+      $('testModalBackdrop').style.display = 'none';
+    });
 
     $('openTestCasesBtn').addEventListener('click', openTestCases);
     $('closeTestCasesBtn').addEventListener('click', closeTestCases);
@@ -1078,12 +1107,31 @@ ${APPEAL_GUIDE_HTML}
 
     async function copyToClipboard(text, successMsg) {
       try {
-        if (!navigator.clipboard?.writeText) throw new Error('no clipboard');
-        await navigator.clipboard.writeText(text);
-        showToast(successMsg);
-      } catch (_) {
-        showToast('Clipboard blocked — select text to copy');
-      }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg);
+          return;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(successMsg);
+          return;
+        }
+      } catch (_) {}
+      showToast('Clipboard blocked — select text to copy');
     }
 
     $('copyRepBtn').addEventListener('click', async () => {

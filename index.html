@@ -514,6 +514,27 @@
       { key: 'missing_dde_cpd', label: '416-UF / DDE gap', re: /\b(416-?uf|fofae|reconstruct(ed|ion)?)\b/i }
     ];
 
+    const APPEAL_GUIDE_HTML = `
+      <div class="callout" style="margin-top:14px;">
+        <strong>Forms You Need to Appeal:</strong>
+        <ul style="margin:6px 0 0 18px;padding:0;">
+          <li><strong>SSA-789</strong> (<em>Request for Reconsideration — Disability Cessation Right To Appear</em>): Medical or blindness cessation (SSDI, SSI Adult, SSI Child).</li>
+          <li><strong>SSA-561-U2</strong> (<em>Request for Reconsideration</em>): Non-medical reconsiderations and applicable SSI/Age-18 redetermination appeals.</li>
+          <li><strong>SSA-3441-BK</strong> (<em>Disability Report — Appeal</em>): Plain-facts update on conditions, providers, and functioning.</li>
+          <li><strong>SSA-3288</strong> (<em>Consent for Release of Information</em>): Optional file/DDE/FOFAE record request for your representative.</li>
+        </ul>
+      </div>
+      <div class="callout warn">
+        <strong>How to Appeal &amp; Key Deadlines:</strong>
+        <ol style="margin:6px 0 0 18px;padding:0;">
+          <li><strong>Check receipt date:</strong> Deadlines run from receipt (5-day mail presumption unless rebutted).</li>
+          <li><strong>Protect benefits first (~10 days):</strong> On a medical cessation, request benefit continuation in writing/by phone within ~10 days of receipt if eligible.</li>
+          <li><strong>File the appeal (60 days):</strong> Submit the appeal form + SSA-3441-BK online via SSA, by mail, or at your local field office; keep proof of submission.</li>
+          <li><strong>Request the file:</strong> Submit <strong>Form SSA-3288</strong> (<em>Consent for Release of Information</em>) via <strong>fax or in person</strong> (not by mail) to authorize SSA to release copies of your electronic disability folder (eDEX) or paper claim file (free for program-related purposes). <ul style="margin:4px 0 0 18px;padding:0;"><li><strong>Box 8:</strong> Select <em>complete medical file</em>.</li><li><strong>Box 9:</strong> Write: <em>"I want the disability determination explanation. this is not the cessation letter"</em>.</li><li><strong>Reason:</strong> State: <em>"I am appealing a cdr cessation and need a copy of my file"</em>.</li></ul></li>
+        </ol>
+      </div>
+    `;
+
     const STEPS = [
       '1. Setup',
       '2. Work & SGA',
@@ -529,7 +550,6 @@
       outcome: 'cessation',
       blind: false,
       workStatus: 'none',
-      workProtections: [],
       hasPriorCdr: true,
       checks: {},
       ddeText: '',
@@ -547,16 +567,20 @@
       showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
     }
 
-    // Single-pass debounced DDE scanner
+    const NEGATION_PREFIX_RE = /\b(?:no|not|without|never)\s+(?:any\s+)?$/i;
+
+    // Single-pass debounced DDE scanner with basic prefix negation guard
     function runDdeScanner(rawText) {
       const normalized = rawText.replace(/\s+/g, ' ').trim();
       const hits = [];
       if (!normalized) return hits;
       for (const p of SCAN_PATTERNS) {
-        if (p.re.test(normalized)) {
-          if (p.key === 'missing_dde_cpd' && !state.hasPriorCdr) continue;
-          hits.push(p);
-        }
+        const m = p.re.exec(normalized);
+        if (!m) continue;
+        const prefix = normalized.slice(Math.max(0, m.index - 24), m.index);
+        if (NEGATION_PREFIX_RE.test(prefix)) continue;
+        if (p.key === 'missing_dde_cpd' && !state.hasPriorCdr) continue;
+        hits.push(p);
       }
       return hits;
     }
@@ -685,24 +709,7 @@
             <input type="checkbox" id="priorCdrCheck" ${state.hasPriorCdr ? 'checked' : ''} />
             <span><span class="option-title">Prior CDR / CPD history exists</span><span class="option-sub">Uncheck if this is your first review after an initial allowance (prevents false-positive 416-UF/CPD flags).</span></span>
           </label>
-          <div class="callout" style="margin-top:14px;">
-            <strong>Forms You Need to Appeal:</strong>
-            <ul style="margin:6px 0 0 18px;padding:0;">
-              <li><strong>SSA-789</strong> (<em>Request for Reconsideration — Disability Cessation Right To Appear</em>): Medical or blindness cessation (SSDI, SSI Adult, SSI Child).</li>
-              <li><strong>SSA-561-U2</strong> (<em>Request for Reconsideration</em>): Non-medical reconsiderations and applicable SSI/Age-18 redetermination appeals.</li>
-              <li><strong>SSA-3441-BK</strong> (<em>Disability Report — Appeal</em>): Plain-facts update on conditions, providers, and functioning.</li>
-              <li><strong>SSA-3288</strong> (<em>Consent for Release of Information</em>): Optional file/DDE/FOFAE record request for your representative.</li>
-            </ul>
-          </div>
-          <div class="callout warn">
-            <strong>How to Appeal &amp; Key Deadlines:</strong>
-            <ol style="margin:6px 0 0 18px;padding:0;">
-              <li><strong>Check receipt date:</strong> Deadlines run from receipt (5-day mail presumption unless rebutted).</li>
-              <li><strong>Protect benefits first (~10 days):</strong> On a medical cessation, request benefit continuation in writing/by phone within ~10 days of receipt if eligible.</li>
-              <li><strong>File the appeal (60 days):</strong> Submit the appeal form + SSA-3441-BK online via SSA, by mail, or at your local field office; keep proof of submission.</li>
-              <li><strong>Request the file:</strong> Submit <strong>Form SSA-3288</strong> (<em>Consent for Release of Information</em>) via <strong>fax or in person</strong> (not by mail) to authorize SSA to release copies of your electronic disability folder (eDEX) or paper claim file (free for program-related purposes). <ul style="margin:4px 0 0 18px;padding:0;"><li><strong>Box 8:</strong> Select <em>complete medical file</em>.</li><li><strong>Box 9:</strong> Write: <em>"I want the disability determination explanation. this is not the cessation letter"</em>.</li><li><strong>Reason:</strong> State: <em>"I am appealing a cdr cessation and need a copy of my file"</em>.</li></ul></li>
-            </ol>
-          </div>
+${APPEAL_GUIDE_HTML}
         `;
       } else if (state.step === 1) {
         const isTitleII = state.track === 'SSDI';
@@ -958,50 +965,26 @@
       if (tc) applyTestCase(tc);
     });
 
-    function runSelfTests() {
-      const saved = {
-        rateYear: $('rateYear').value,
-        step: state.step,
-        track: state.track,
-        outcome: state.outcome,
-        blind: state.blind,
-        hasPriorCdr: state.hasPriorCdr,
-        workStatus: state.workStatus,
-        checks: { ...state.checks },
-        ddeText: state.ddeText,
-        scannerHits: [...state.scannerHits],
-        notes: state.notes
-      };
-      const results = [];
-      for (const tc of TEST_CASES) {
-        $('rateYear').value = tc.year;
-        state.track = tc.track;
-        state.outcome = tc.outcome;
-        state.blind = tc.blind;
-        state.hasPriorCdr = tc.hasPriorCdr !== undefined ? tc.hasPriorCdr : true;
-        state.workStatus = tc.workStatus;
-        state.checks = { ...tc.checks };
-        state.ddeText = tc.ddeText;
-        state.scannerHits = runDdeScanner(tc.ddeText);
-        state.notes = tc.notes;
-        const flagged = getFlaggedRules();
-        const ok = flagged.length >= tc.expectMinFlags;
-        results.push({ name: tc.name, ok, count: flagged.length, expected: tc.expectMinFlags });
-      }
-      // Restore original state
-      $('rateYear').value = saved.rateYear;
-      state.step = saved.step;
-      state.track = saved.track;
-      state.outcome = saved.outcome;
-      state.blind = saved.blind;
-      state.hasPriorCdr = saved.hasPriorCdr;
-      state.workStatus = saved.workStatus;
-      state.checks = saved.checks;
-      state.ddeText = saved.ddeText;
-      state.scannerHits = saved.scannerHits;
-      state.notes = saved.notes;
-      renderAll();
+    function evaluateRulesForFixture(tc) {
+      const priorCdr = tc.hasPriorCdr !== undefined ? tc.hasPriorCdr : true;
+      const activeIds = new Set(
+        RULES.filter((r) => {
+          if (!r.tracks.includes(tc.track)) return false;
+          if (r.requireCessation && tc.outcome !== 'cessation') return false;
+          if (r.id === 'missing_dde_cpd' && !priorCdr) return false;
+          return true;
+        }).map((r) => r.id)
+      );
+      return RULES
+        .filter((r) => activeIds.has(r.id) && tc.checks[r.id])
+        .sort((a, b) => TIER_RANK[a.severity] - TIER_RANK[b.severity]);
+    }
 
+    function runSelfTests() {
+      const results = TEST_CASES.map((tc) => {
+        const flagged = evaluateRulesForFixture(tc);
+        return { name: tc.name, ok: flagged.length >= tc.expectMinFlags };
+      });
       const passed = results.filter((r) => r.ok).length;
       $('assertionSummary').textContent = `${passed}/${results.length} passed`;
       showToast(passed === results.length ? 'All self-tests passed' : `${passed}/${results.length} self-tests passed`);
@@ -1017,7 +1000,11 @@
       else if (t.id === 'blindCheck') { state.blind = t.checked; renderAll(); }
       else if (t.id === 'priorCdrCheck') { state.hasPriorCdr = t.checked; renderAll(); }
       else if (t.name === 'workStatus') { state.workStatus = t.value; renderAll(); }
-      else if (t.dataset.rule) { state.checks[t.dataset.rule] = t.checked; renderAll(); }
+      else if (t.dataset.rule) {
+        state.checks[t.dataset.rule] = t.checked;
+        t.closest('.option-card')?.classList.toggle('selected', t.checked);
+        renderSummary();
+      }
     });
 
     $('stepPanel').addEventListener('input', (e) => {

@@ -808,13 +808,28 @@ ${APPEAL_GUIDE_HTML}
         `;
       } else if (state.step === 5) {
         const flagged = getFlaggedRules();
+        const topVerify = flagged.filter((r) => r.severity === 'verify').slice(0, 2);
+        const lowCessationHint = state.outcome === 'cessation' && flagged.length === 0
+          ? `<div class="callout warn" style="margin-top:12px;">
+              <strong>No items checked yet:</strong> If you received a cessation, jump to
+              <button type="button" data-jump-step="2" style="margin:0 4px;padding:3px 8px;font-size:12px;">Medical &amp; MIRS</button>
+              or
+              <button type="button" data-jump-step="4" style="margin:0 4px;padding:3px 8px;font-size:12px;">DDE Scanner</button>.
+            </div>`
+          : '';
         panel.innerHTML = `
           <h2>Appeal Prep Summary</h2>
-          <p class="lead">Sorted by review priority so your representative sees the strongest items first.</p>
-          <label style="display:block;font-weight:600;margin-bottom:6px;">Personal Notes (Plain Facts)</label>
+          <p class="lead">Handoff checklist for your appeal and representative. The live summary and draft stay synced on the right.</p>
+          <div class="callout" style="margin-top:0;">
+            <div><strong>Filing Path:</strong> ${getFormRouting()}</div>
+            <div style="margin-top:6px;"><strong>Top Verify-First Items:</strong> ${topVerify.length ? topVerify.map((r) => r.title).join(' • ') : 'None checked yet'}</div>
+          </div>
+          ${lowCessationHint}
+          <label style="display:block;font-weight:600;margin:12px 0 6px;">Personal Notes (Plain Facts)</label>
           <textarea class="scanner" id="notesInput" style="min-height:90px;" placeholder="Add clinic dates, missed notices, or questions...">${state.notes}</textarea>
-          <div class="callout" style="margin-top:14px;">
-            <strong>Active Possible Errors:</strong> ${flagged.length} item(s) ready for SSA-789 / SSA-561-U2 / SSA-3441-BK.
+          <div class="toolbar" style="margin-top:12px;">
+            <button type="button" class="primary" id="handoffCopyPacketBtn">Copy Full Packet</button>
+            <button type="button" id="handoffPrintBtn">Print / Save PDF</button>
           </div>
         `;
       } else {
@@ -876,7 +891,6 @@ ${APPEAL_GUIDE_HTML}
                 <span class="sev ${r.severity}">${TIER_LABELS[r.severity] || r.severity}</span>
               </div>
               <div style="font-size:12px;color:var(--text-muted);">${r.repQ}</div>
-              ${r.policyRef ? `<div class="policy-ref">Policy Ref: ${r.policyRef}</div>` : ''}
             </div>
           `).join('')
         : '<div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No possible errors flagged yet. Check items on the left or apply DDE scanner suggestions.</div>';
@@ -1102,7 +1116,12 @@ ${APPEAL_GUIDE_HTML}
 
     $('stepPanel').addEventListener('input', (e) => {
       if (e.target.id === 'ddeInput') debouncedScan(e.target.value);
-      if (e.target.id === 'notesInput') { state.notes = e.target.value; renderSummary(); }
+      if (e.target.id === 'notesInput') {
+        state.notes = e.target.value;
+        if (DRAFT_STATE.customText === null) {
+          $('plainFactsDraft').value = buildPlainFactsDraft(getFlaggedRules());
+        }
+      }
     });
 
     $('stepPanel').addEventListener('click', (e) => {
@@ -1118,6 +1137,14 @@ ${APPEAL_GUIDE_HTML}
         showToast(`Applied ${state.scannerHits.length} suggestion(s)`);
         return;
       }
+      const jumpBtn = e.target.closest('[data-jump-step]');
+      if (jumpBtn) {
+        state.step = Number(jumpBtn.dataset.jumpStep);
+        renderAll();
+        return;
+      }
+      if (e.target.id === 'handoffCopyPacketBtn') { $('copyPacketBtn').click(); return; }
+      if (e.target.id === 'handoffPrintBtn') { window.print(); return; }
       if (e.target.id === 'prevBtn' && state.step > 0) { state.step--; renderAll(); }
       if (e.target.id === 'nextBtn') {
         if (state.step < STEPS.length - 1) {

@@ -333,6 +333,7 @@
           <option value="2027" selected>2027 Thresholds</option>
         </select>
         <button type="button" id="loadSampleBtn">Load Sample</button>
+        <button type="button" id="openTestCasesBtn">Test Cases</button>
         <button type="button" id="saveSnapshotBtn">Save Local Snapshot</button>
         <button type="button" id="openHelpBtn">? Help &amp; Forms</button>
       </div>
@@ -378,6 +379,22 @@
       </div>
     </aside>
   </main>
+
+  <div class="backdrop" id="testModalBackdrop" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:40;"></div>
+  <dialog id="testCasesDialog" style="border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;max-width:680px;width:calc(100% - 32px);background:var(--surface);color:var(--text);box-shadow:0 20px 50px rgba(15,23,42,.22);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
+      <div>
+        <h2 style="margin:0;font-size:18px;">CDR Test Cases &amp; Fixture Runner</h2>
+        <p style="margin:2px 0 0;font-size:12.5px;color:var(--text-muted);">Load realistic SSA scenarios to verify gating, DDE scanning, and appeal drafts, or run automated assertions.</p>
+      </div>
+      <button type="button" id="closeTestCasesBtn">Close</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button type="button" class="primary" id="runAssertionsBtn">Run Self-Tests</button>
+      <span id="assertionSummary" style="font-size:12.5px;align-self:center;color:var(--text-muted);"></span>
+    </div>
+    <div id="testCasesList" style="display:grid;gap:10px;max-height:420px;overflow:auto;"></div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -717,7 +734,158 @@
       const btn = e.target.closest('[data-step]');
       if (!btn) return;
       state.step = Number(btn.dataset.step);
+  
+    const TEST_CASES = [
+      {
+        id: 'tc_ssdi_cessation_cpd',
+        name: 'SSDI Cessation — Missing CPD & Skipped Step 2',
+        desc: 'Title II cessation with DDE text triggering CPD gap and MI boilerplate.',
+        year: '2027',
+        track: 'SSDI',
+        outcome: 'cessation',
+        blind: false,
+        workStatus: 'none',
+        checks: { skip_step2_cessation: true, missing_cpd_compare: true, ignored_limits: true },
+        ddeText: 'No prior CPD comparison attached; medical improvement occurred noted in FOFAE.',
+        notes: 'Requested complete file via SSA-3288.',
+        expectMinFlags: 3
+      },
+      {
+        id: 'tc_age18_gated',
+        name: 'Age-18 Redetermination — MIRS Rules Gated Out',
+        desc: 'Verifies cessation-only MIRS/Step-2 rules do not leak into Age-18.',
+        year: '2027',
+        track: 'AGE18',
+        outcome: 'cessation',
+        blind: false,
+        workStatus: 'none',
+        checks: { skip_step2_cessation: true, ignored_limits: true, old_prw: true },
+        ddeText: '',
+        notes: '',
+        expectMinFlags: 2
+      },
+      {
+        id: 'tc_blind_twp',
+        name: 'SSDI Blind + TWP Protection',
+        desc: 'Tests 2026 blind SGA ($2,830) and TWP plain-facts line.',
+        year: '2026',
+        track: 'SSDI',
+        outcome: 'continued',
+        blind: true,
+        workStatus: 'twp',
+        checks: { ignored_limits: true },
+        ddeText: '',
+        notes: 'Part-time work inside TWP.',
+        expectMinFlags: 1
+      },
+      {
+        id: 'tc_ssi_child_dde',
+        name: 'SSI Child CDR — 416-UF Scanner Match',
+        desc: 'Verifies Title XVI Child gating and DDE scanner trigger.',
+        year: '2027',
+        track: 'SSI_CHILD',
+        outcome: 'cessation',
+        blind: false,
+        workStatus: 'none',
+        checks: {},
+        ddeText: 'Missing 416-UF sign-off in reconstructed FOFAE.',
+        notes: '',
+        expectMinFlags: 1
+      }
+    ];
+
+    function applyTestCase(tc) {
+      $('rateYear').value = tc.year;
+      state.track = tc.track;
+      state.outcome = tc.outcome;
+      state.blind = tc.blind;
+      state.workStatus = tc.workStatus;
+      state.checks = { ...tc.checks };
+      state.ddeText = tc.ddeText;
+      state.scannerHits = runDdeScanner(tc.ddeText);
+      state.notes = tc.notes;
+      state.step = 5;
       renderAll();
+      closeTestCases();
+      showToast(`Loaded: ${tc.name}`);
+    }
+
+    function renderTestCasesList() {
+      $('testCasesList').innerHTML = TEST_CASES.map((tc) => `
+        <div class="flag-item" style="margin:0;">
+          <div class="flag-top">
+            <strong>${tc.name}</strong>
+            <button type="button" class="primary" data-load-tc="${tc.id}">Load Case</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">${tc.desc}</div>
+          <div style="font-size:11.5px;color:var(--text-soft);">Year: ${tc.year} • Track: ${tc.track} • Outcome: ${tc.outcome}${tc.blind ? ' • Blind' : ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function openTestCases() {
+      renderTestCasesList();
+      $('testModalBackdrop').style.display = 'block';
+      $('testCasesDialog').showModal?.();
+    }
+
+    function closeTestCases() {
+      $('testCasesDialog').close?.();
+      $('testModalBackdrop').style.display = 'none';
+    }
+
+    $('openTestCasesBtn').addEventListener('click', openTestCases);
+    $('closeTestCasesBtn').addEventListener('click', closeTestCases);
+    $('testModalBackdrop').addEventListener('click', closeTestCases);
+
+    $('testCasesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-load-tc]');
+      if (!btn) return;
+      const tc = TEST_CASES.find((x) => x.id === btn.dataset.loadTc);
+      if (tc) applyTestCase(tc);
+    });
+
+    $('runAssertionsBtn').addEventListener('click', () => {
+      const saved = JSON.parse(JSON.stringify(state));
+      const savedYear = $('rateYear').value;
+      const results = [];
+
+      for (const tc of TEST_CASES) {
+        $('rateYear').value = tc.year;
+        state.track = tc.track;
+        state.outcome = tc.outcome;
+        state.blind = tc.blind;
+        state.workStatus = tc.workStatus;
+        state.checks = { ...tc.checks };
+        state.ddeText = tc.ddeText;
+        state.scannerHits = runDdeScanner(tc.ddeText);
+        state.notes = tc.notes;
+
+        const flagged = getFlaggedRules();
+        const gatedOk = tc.id !== 'tc_age18_gated' || !flagged.some((r) => r.id === 'skip_step2_cessation');
+        const countOk = flagged.length >= tc.expectMinFlags;
+        results.push({ tc, pass: gatedOk && countOk, count: flagged.length });
+      }
+
+      // Restore state
+      Object.assign(state, saved);
+      $('rateYear').value = savedYear;
+      renderAll();
+
+      const passed = results.filter((r) => r.pass).length;
+      $('assertionSummary').textContent = `${passed}/${results.length} passed`;
+      $('testCasesList').innerHTML = results.map((r) => `
+        <div class="flag-item" style="margin:0;">
+          <div class="flag-top">
+            <strong>${r.tc.name}</strong>
+            <span class="sev ${r.pass ? 'medium' : 'critical'}">${r.pass ? 'PASS' : 'FAIL'}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);">Flagged: ${r.count} (min expected: ${r.tc.expectMinFlags})</div>
+        </div>
+      `).join('');
+    });
+
+    renderAll();
     });
 
     $('stepPanel').addEventListener('change', (e) => {
@@ -736,7 +904,15 @@
 
     $('stepPanel').addEventListener('click', (e) => {
       if (e.target.id === 'prevBtn' && state.step > 0) { state.step--; renderAll(); }
-      if (e.target.id === 'nextBtn' && state.step < STEPS.length - 1) { state.step++; renderAll(); }
+      if (e.target.id === 'nextBtn') {
+        if (state.step < STEPS.length - 1) {
+          state.step++;
+          renderAll();
+        } else {
+          showToast('Review complete — summary & drafts ready');
+          document.querySelector('.sticky-summary')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
     });
 
     $('rateYear').addEventListener('change', renderAll);

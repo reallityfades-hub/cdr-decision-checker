@@ -259,6 +259,7 @@
     .tier-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-muted); }
     .routing-line { font-size: 12px; color: var(--text-muted); background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; margin-bottom: 10px; }
     .draft-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--text-soft); margin-bottom: 6px; }
+    .policy-ref { margin-top: 6px; font-size: 11.5px; font-family: var(--font-mono); color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 6px; padding: 4px 8px; }
 
     .flag-item {
       border: 1px solid var(--border);
@@ -355,7 +356,7 @@
       <div class="card">
         <div class="kpi-row">
           <div>
-            <div style="font-size:12px;color:var(--text-muted);font-weight:600;">FLAGGED APPEAL HOOKS</div>
+            <div style="font-size:12px;color:var(--text-muted);font-weight:600;">POSSIBLE ERRORS</div>
             <div style="font-size:12px;color:var(--text-soft);" id="trackSummary">Title II (SSDI) • Cessation</div>
           </div>
           <div class="kpi-num" id="flagCount">0</div>
@@ -427,6 +428,7 @@
         severity: 'verify',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireCessation: true,
+        policyRef: '20 CFR 404.1594 / 416.994 • POMS DI 28005.001 (Listings/Sequential Check)',
         repQ: 'Verify whether DDS evaluated Listings before terminating benefits.',
         plainFact: 'My termination letter did not show that my conditions were compared against current medical listings.'
       },
@@ -438,6 +440,7 @@
         severity: 'verify',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireCessation: true,
+        policyRef: '20 CFR 404.1594(b)(1) / 416.994(b)(1) • POMS DI 28005.001 (CPD Comparison)',
         repQ: 'Request prior CPD medical evidence and verify MIRS side-by-side findings.',
         plainFact: 'The review did not compare my original approval findings side-by-side with my current exams.'
       },
@@ -449,6 +452,7 @@
         severity: 'check',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireCessation: true,
+        policyRef: '20 CFR 404.1594(c)(1) / 416.994(b)(2)(i) • POMS DI 28005.015 (Medical Improvement)',
         repQ: 'Check FOFAE for specific objective clinical/lab changes supporting MI.',
         plainFact: 'The notice stated I improved without pointing to specific updated tests or exam results.'
       },
@@ -460,6 +464,7 @@
         severity: 'verify',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireCessation: true,
+        policyRef: '20 CFR 404.1594(d)-(e) / 416.994(b)(3)-(4) • POMS DI 28010.001 (Exceptions)',
         repQ: 'Confirm Group I/II exception prerequisites, good-cause rules, and advance notice.',
         plainFact: 'Benefits were stopped under an exception, but I was not given proper notice or a chance to explain.'
       },
@@ -471,6 +476,7 @@
         severity: 'check',
         tracks: ['SSDI', 'SSI_ADULT', 'AGE18'],
         requireCessation: false,
+        policyRef: '20 CFR 404.1545 / 416.945 • SSR 96-8p / POMS DI 24510.006 (RFC & Functioning)',
         repQ: 'Document mobility aids, rest breaks, off-task time, and absenteeism.',
         plainFact: 'My daily limits—such as needing breaks, assistive devices, or missing days—were not reflected.'
       },
@@ -482,6 +488,7 @@
         severity: 'note',
         tracks: ['SSDI', 'AGE18'],
         requireCessation: false,
+        policyRef: '20 CFR 404.1560(b) / 404.1565 • POMS DI 25005.001 (PRW Lookback & Classification)',
         repQ: 'Audit PRW lookback window and whether part-time/sheltered work was misclassified.',
         plainFact: 'The decision relied on past work that is too old or did not match how the job was actually performed.'
       },
@@ -493,6 +500,7 @@
         severity: 'check',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireCessation: true,
+        policyRef: 'POMS DI 28005.001 & DI 28030.001 (Case File / FOFAE / SSA-416-UF Exhibits)',
         repQ: 'Submit SSA-3288 for complete medical file and DDE/FOFAE exhibits.',
         plainFact: 'I requested my case file so my representative can check whether required review worksheets are missing.'
       }
@@ -780,9 +788,10 @@
                 <span class="sev ${r.severity}">${TIER_LABELS[r.severity] || r.severity}</span>
               </div>
               <div style="font-size:12px;color:var(--text-muted);">${r.repQ}</div>
+              ${r.policyRef ? `<div class="policy-ref">Policy Ref: ${r.policyRef}</div>` : ''}
             </div>
           `).join('')
-        : '<div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No appeal hooks flagged yet. Check items on the left or apply DDE scanner suggestions.</div>';
+        : '<div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No possible errors flagged yet. Check items on the left or apply DDE scanner suggestions.</div>';
 
       const generated = buildPlainFactsDraft(flagged);
       if (DRAFT_STATE.customText !== null) {
@@ -1008,7 +1017,7 @@
 
     $('copyRepBtn').addEventListener('click', async () => {
       const flagged = getFlaggedRules();
-      const text = flagged.map((r) => `[${(TIER_LABELS[r.severity] || r.severity).toUpperCase()}] ${r.title}: ${r.repQ}`).join('\n') || 'No flags.';
+      const text = flagged.map((r) => `[${(TIER_LABELS[r.severity] || r.severity).toUpperCase()}] ${r.title}: ${r.repQ}${r.policyRef ? ` (Policy: ${r.policyRef})` : ''}`).join('\n') || 'No flags.';
       await navigator.clipboard?.writeText(text);
       showToast('Copied rep notes');
     });
@@ -1031,8 +1040,8 @@
         `CDR Summary (${yr} thresholds) — ${state.track} / ${state.outcome}`,
         getFormRouting(),
         '',
-        'Flagged Hooks:',
-        ...(flagged.length ? flagged.map((r) => `- [${TIER_LABELS[r.severity]}] ${r.title}: ${r.repQ}`) : ['- None flagged']),
+        'Possible Errors:',
+        ...(flagged.length ? flagged.map((r) => `- [${TIER_LABELS[r.severity]}] ${r.title}: ${r.repQ}${r.policyRef ? ` [Policy: ${r.policyRef}]` : ''}`) : ['- None flagged']),
         '',
         'Plain-Facts Draft (SSA-3441-BK):',
         $('plainFactsDraft').value

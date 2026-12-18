@@ -975,7 +975,15 @@
 
     // 11. Medical Record & DDE Text Analyzer
     if (cpdText || curText) {
-      analyzeMedicalTexts(pushFlag, cpdText, curText);
+      analyzeMedicalTexts(pushFlag, cpdText, curText, {
+        curLvl,
+        s7Dec,
+        s7Rev,
+        limDevice,
+        limFatigue,
+        limMental,
+        limPostural
+      });
     }
 
     const totalFlags = counts.high + counts.med + counts.ok;
@@ -995,19 +1003,21 @@
     resultsCard.scrollIntoView({ behavior: 'smooth' });
   }
 
-  function analyzeMedicalTexts(pushFlag, cpdRaw, curRaw) {
+  function analyzeMedicalTexts(pushFlag, cpdRaw, curRaw, rfcCtx = {}) {
     const cpd = cpdRaw.toLowerCase();
     const cur = curRaw.toLowerCase();
 
     const miPatterns = [
-      { regex: / (normal range|within normal limits|wnl|normalized|resolved|resolution of|healed|no longer present) /gi, label: 'Normalizing labs/signs or resolved clinical findings' },
-      { regex: / (5\/5 strength|full motor strength|full range of motion|full rom|negative straight leg|normal gait|ambulates independently|no assistive device) /gi, label: 'Improved motor strength, ROM, or gait findings' },
-      { regex: / (well[- ]controlled|asymptomatic|much improved|significant improvement|marked improvement|remission) /gi, label: 'Provider notes describing improvement, remission, or symptom control' },
-      { regex: / (discontinued|tapered off|off medications|no longer taking|stopped physical therapy|discharged from) /gi, label: 'Treatment or medication de-escalation' }
+      { regex: /\b(normal range|within normal limits|wnl|normalized|resolved|resolution of|healed|no longer present)\b/gi, label: 'Normalizing labs/signs or resolved clinical findings' },
+      { regex: /\b(5\/5 strength|full motor strength|full range of motion|full rom|negative straight leg|normal gait|ambulates independently|no assistive device)\b/gi, label: 'Improved motor strength, ROM, or gait findings' },
+      { regex: /\b(well[- ]controlled|asymptomatic|much improved|significant improvement|marked improvement|remission)\b/gi, label: 'Provider notes describing improvement, remission, or symptom control' },
+      { regex: /\b(discontinued|tapered off|off medications|no longer taking|stopped physical therapy|discharged from)\b/gi, label: 'Treatment or medication de-escalation' }
     ];
 
     const foundMiClues = [];
+    let hasWnl = false;
     if (cur) {
+      hasWnl = /\b(wnl|within normal limits)\b/i.test(cur);
       miPatterns.forEach(p => {
         const matches = cur.match(p.regex);
         if (matches) {
@@ -1017,7 +1027,7 @@
       });
     }
 
-    const barrierMatch = cur.match(/ (cannot afford|cost|insurance denied|no insurance|lost coverage|side effects|contraindicated|waiting list|appointment not available) /gi);
+    const barrierMatch = cur.match(/\b(cannot afford|cost|insurance denied|no insurance|lost coverage|side effects|contraindicated|waiting list|appointment not available)\b/gi);
 
     if (foundMiClues.length > 0) {
       let detail = 'Your current text contains phrases that DDS reviewers frequently cite as potential Medical Improvement (POMS DI 28010.015): <ul><li>' + foundMiClues.join('</li><li>') + '</li></ul>';
@@ -1029,7 +1039,25 @@
       pushFlag('med', 'Medical Record Scan: Potential Medical Improvement Indicators Found', detail);
     }
 
-    const ongoingSeverityMatch = cur.match(/ (unchanged|no significant change|stable|chronic|persistent|severe|stenosis|herniation|dysplasia|tear|neuropathy|atrophy|weakness|cane|walker|wheelchair|elevate legs|lie down) /gi);
+    const hasDisablingRfc = Boolean(
+      rfcCtx.curLvl === 'less_sed' ||
+      rfcCtx.s7Dec === 'no_work' ||
+      rfcCtx.s7Rev === 'ignored_dr' ||
+      rfcCtx.limDevice ||
+      rfcCtx.limFatigue ||
+      rfcCtx.limMental ||
+      rfcCtx.limPostural
+    );
+
+    if (hasWnl && hasDisablingRfc) {
+      pushFlag(
+        'ok',
+        'WNL vs. Disabling RFC Conflict Detected (SSR 96-8p / POMS DI 28005.007)',
+        'Your current notes include WNL / "within normal limits" language, which does not automatically override a disabling RFC (such as less-than-sedentary work, unscheduled breaks, off-task/absenteeism limits, or omitted treating-doctor restrictions). Highlight the FOFAE narrative gap and longitudinal limits.'
+      );
+    }
+
+    const ongoingSeverityMatch = cur.match(/\b(unchanged|no significant change|stable|chronic|persistent|severe|stenosis|herniation|dysplasia|tear|neuropathy|atrophy|weakness|cane|walker|wheelchair|elevate legs|lie down)\b/gi);
     if (cur && ongoingSeverityMatch) {
       const unique = [...new Set(ongoingSeverityMatch.map(m => m.toLowerCase()))].slice(0, 8);
       pushFlag(
@@ -1046,7 +1074,7 @@
         pushFlag(
           'med',
           'CPD vs. Current Comparison: Overlapping Diagnoses/Findings (' + shared.join(', ') + ')',
-          'Both your prior approval text and current text document: <strong>' + shared.join(', ') + '</strong>. Verify that the DDE side-by-side comparison pairs exact measurements/severity from your CPD against today's records.'
+          'Both your prior approval text and current text document: <strong>' + shared.join(', ') + '</strong>. Verify that the DDE side-by-side comparison pairs exact measurements/severity from your CPD against today\'s records.'
         );
       }
     }
@@ -1056,10 +1084,10 @@
       if (cur.includes('medical improvement occurred') && cur.length < 450) {
         ddeRedFlags.push('Short/conclusory statement of "medical improvement occurred" without detailed comparative analysis (potential sparse FOFAE).');
       }
-      if (/ (cpd file not available|prior folder lost|cpd missing|unable to locate cpd) /i.test(cur)) {
+      if (/\b(cpd file not available|prior folder lost|cpd missing|unable to locate cpd)\b/i.test(cur)) {
         ddeRedFlags.push('References a missing/unavailable CPD file &mdash; verify POMS DI 28035.020 reconstruction steps.');
       }
-      if (/ (one-time|consultative exam|ce examiner|not supported by objective|subjective complaints only) /i.test(cur)) {
+      if (/\b(one-time|consultative exam|ce examiner|not supported by objective|subjective complaints only)\b/i.test(cur)) {
         ddeRedFlags.push('Relies on a one-time Consultative Exam or dismisses symptoms without longitudinal evaluation (SSR 16-3p / POMS DI 28005.005A.1).');
       }
       if (ddeRedFlags.length > 0) {
@@ -1082,17 +1110,11 @@
     const items = document.querySelectorAll('#flagsContainer .flag-item');
     const statusEl = document.getElementById('copyStatus');
     if (!items.length) return;
-    let out = 'SOCIAL SECURITY CDR DECISION CHECKER — AUDIT NOTES
-==================================================
-
-';
+    let out = 'SOCIAL SECURITY CDR DECISION CHECKER — AUDIT NOTES\n==================================================\n\n';
     items.forEach((item, idx) => {
       const title = item.querySelector('.flag-title').innerText;
       const body = item.querySelector('.flag-body').innerText;
-      out += `${idx + 1}. ${title}
-${body}
-
-`;
+      out += `${idx + 1}. ${title}\n${body}\n\n`;
     });
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(out).then(() => {

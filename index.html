@@ -571,7 +571,7 @@
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireCessation: true,
         policyRef: '20 CFR 404.1594(c)(1) / 416.994(b)(2)(i) • POMS DI 28005.015 (Medical Improvement)',
-        repQ: 'Check two things: (1) whether FOFAE states a concrete clinical, lab, or exam basis for MI, and (2) whether that change is tied to the ability to work.',
+        repQ: 'Check three things: (1) clinical, lab, or exam findings showing a decrease in severity compared to the CPD, (2) whether that change is tied to work-related functioning (or child domain functioning), and (3) request prior CPD evidence + current RFC/MRFC or exam notes—not just the MI checkbox.',
         plainFact: 'My file or notice stated medical improvement without giving specific exam, test, or clinical reasoning to back it up.'
       },
       {
@@ -710,14 +710,26 @@
     const NEGATION_PREFIX_RE = /\b(?:no|not|without|never)\s+(?:any\s+)?$/i;
 
     const CLINICAL_BASIS_RE = /\b(exam|examination|imaging|mri|ct|x-?ray|lab|labs|laboratory|spirometry|pulmonary|range\s+of\s+motion|rom|neurologic|psychiatric|mse|mental\s+status|gait|strength|ed|hospital|treatment\s+note|progress\s+note)\b/i;
+    const COMPARATIVE_CUE_RE = /\b(compared\s+(to|with)|prior\s+cpd|decrease\s+in\s+severity|improved\s+from|baseline|since\s+\d{4}|cpd\s+vs|side[-\s]by[-\s]side)\b/i;
+    const ADMIN_EXCEPTION_ONLY_RE = /\b(failure\s+to\s+cooperate|whereabouts\s+unknown|missed\s+ce|failed\s+to\s+attend)\b/i;
 
-    function isSparseFofae(normalized) {
+    function getSparseFofaeHit(normalized) {
       const mentionsMiOrFofae = /\b(fofae|medical\s+improvement|\bmi\b|cessation|dde)\b/i.test(normalized);
-      if (!mentionsMiOrFofae) return false;
+      if (!mentionsMiOrFofae) return null;
+      const explicitMi = /\b(fofae|medical\s+improvement|\bmi\b)\b/i.test(normalized);
+      // Avoid stacking a sparse-MI nudge onto pure administrative exception excerpts
+      if (ADMIN_EXCEPTION_ONLY_RE.test(normalized) && !explicitMi) return null;
       const wordCount = normalized.split(/\s+/).filter(Boolean).length;
       const hasClinicalBasis = CLINICAL_BASIS_RE.test(normalized);
-      // Flag if text mentions MI/FOFAE/DDE, is short or lacks clinical/exam/lab reasoning
-      return (wordCount < 45 && !hasClinicalBasis) || (!hasClinicalBasis && /\b(fofae|medical\s+improvement|\bmi\b)\b/i.test(normalized));
+      const hasComparison = COMPARATIVE_CUE_RE.test(normalized);
+      if (hasClinicalBasis && hasComparison) return null;
+      if (wordCount < 45 && !hasClinicalBasis) {
+        return { key: 'boilerplate_mi', label: 'Short excerpt — paste more or verify FOFAE MI basis', re: null };
+      }
+      if (!hasClinicalBasis && explicitMi) {
+        return { key: 'boilerplate_mi', label: 'Sparse FOFAE (MI stated, no clinical/exam details)', re: null };
+      }
+      return null;
     }
 
     function scanTextWithPriorCdr(rawText, hasPriorCdr) {
@@ -734,8 +746,9 @@
         hits.push(p);
         seen.add(p.key);
       }
-      if (!seen.has('boilerplate_mi') && isSparseFofae(normalized)) {
-        hits.push({ key: 'boilerplate_mi', label: 'Sparse FOFAE (no clinical reasoning)', re: null });
+      if (!seen.has('boilerplate_mi')) {
+        const sparseHit = getSparseFofaeHit(normalized);
+        if (sparseHit) hits.push(sparseHit);
       }
       return hits;
     }
@@ -1003,7 +1016,7 @@ ${APPEAL_GUIDE_HTML}
             <input type="file" id="pdfUploadInput" accept="application/pdf,.pdf" style="display:none;" />
             <span id="pdfStatus" style="font-size:12px;color:var(--text-muted);">Text-based PDFs parsed locally in memory (scanned/image-only PDFs need pasted text).</span>
           </div>
-          <textarea class="scanner" id="ddeInput" placeholder="Paste DDE / FOFAE text (or upload a PDF above) to scrub &amp; scan locally...">${state.ddeText}</textarea>
+          <textarea class="scanner" id="ddeInput" placeholder="Paste DDE or FOFAE (Findings of Fact and Analysis of Evidence) text—or upload a PDF above—to scrub &amp; scan locally...">${state.ddeText}</textarea>
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
             <div class="match-list" id="scannerChips" style="margin-top:0;"></div>
             <button type="button" id="applyScannerHitsBtn">Apply Suggested to Checklist</button>

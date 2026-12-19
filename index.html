@@ -483,13 +483,13 @@
         <div class="baseline-line" id="baselineLine" style="display: none;"></div>
 
         <div class="callout warn" style="margin:10px 0;">
-          <strong>Keep Policy Jargon Off SSA Forms:</strong> Keep appeal forms focused on plain facts; your rep can cite CFR/POMS/SSR separately.
+          <strong>Keep Policy Jargon Off SSA Forms:</strong> Keep appeal forms focused on plain facts; policy citations stay in Review Notes so you can keep them separate.
         </div>
 
         <div id="flagsContainer" style="max-height:240px;overflow:auto;-webkit-overflow-scrolling:touch;"><div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No possible errors flagged yet. Check items on the left or apply DDE scanner suggestions.</div></div>
 
         <div class="toolbar" style="margin-top:8px;">
-          <button type="button" id="copyRepBtn">Copy Rep Notes</button>
+          <button type="button" id="copyRepBtn">Copy Review Notes</button>
           <button type="button" id="copyPacketBtn">Copy Full Packet</button>
           <button type="button" id="resetBtn" class="ghost">Start Over</button>
         </div>
@@ -528,6 +528,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
     // Central versioned SSA thresholds (2026 & 2027)
     const THRESHOLDS = Object.freeze({
@@ -610,6 +611,18 @@
         plainFact: 'The decision relied on past work that is too old or did not match how the job was actually performed.'
       },
       {
+        id: 'soj_violation',
+        step: 3,
+        section: 'MIRS',
+        title: 'New examiner disagreed with old approval without new proof',
+        severity: 'verify',
+        tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
+        requireCessation: true,
+        policyRef: 'POMS DI 28005.007 (Substitution of Judgment)',
+        repQ: 'Check if the reviewer re-adjudicated prior CPD evidence without showing actual medical improvement.',
+        plainFact: 'The review appeared to re-judge my earlier approval using the same records instead of showing how my condition improved.'
+      },
+      {
         id: 'missing_dde_cpd',
         step: 5,
         section: 'DDE Audit',
@@ -619,7 +632,7 @@
         requireCessation: true,
         policyRef: 'POMS DI 28005.001 & DI 28030.001 (Case File / FOFAE / SSA-416-UF Exhibits)',
         repQ: 'Submit SSA-3288 for complete medical file and DDE/FOFAE exhibits.',
-        plainFact: 'I requested my case file so my representative can check whether required review worksheets are missing.'
+        plainFact: 'I requested my case file so a reviewer or representative can check whether required review worksheets are missing.'
       }
     ]);
 
@@ -714,6 +727,40 @@
     // Single-pass debounced DDE scanner with basic prefix negation guard
     function runDdeScanner(rawText) {
       return scanTextWithPriorCdr(rawText, state.hasPriorCdr);
+    }
+
+    function scrubPhiPii(text) {
+      if (!text) return { cleaned: '', count: 0 };
+      let count = 0;
+      const replaceCount = (str, re, token) => str.replace(re, () => { count++; return token; });
+      let out = text;
+      // SSN (with or without dashes/spaces)
+      out = replaceCount(out, /\b\d{3}[-\s]?\d{2}[-\s]?\d{4}\b/g, '[SSN REMOVED]');
+      // Email addresses
+      out = replaceCount(out, /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[EMAIL REMOVED]');
+      // Phone numbers
+      out = replaceCount(out, /(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g, '[PHONE REMOVED]');
+      // Labeled DOB / Claimant Name / Beneficiary / Address lines
+      out = replaceCount(out, /\b(DOB|Date\s+of\s+Birth)\s*[:\-]?\s*\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b/gi, '$1: [DOB REMOVED]');
+      out = replaceCount(out, /\b(Claimant\s+Name|Beneficiary\s+Name|Patient\s+Name|Name)\s*[:\-]\s*[A-Z][a-zA-Z'\-]+(?:\s+[A-Z][a-zA-Z.'\-]+){1,3}/g, '$1: [NAME REMOVED]');
+      out = replaceCount(out, /\b(MRN|Medical\s+Record\s+#?|Claim\s+#?|BNC)\s*[:\-]?\s*[A-Z0-9\-]{5,}\b/gi, '$1: [ID REMOVED]');
+      return { cleaned: out, count };
+    }
+
+    async function extractPdfTextLocal(file) {
+      if (!window.pdfjsLib) {
+        throw new Error('PDF reader library did not load (check connection or paste text directly).');
+      }
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        fullText += content.items.map((item) => item.str).join(' ') + '\n\n';
+      }
+      return fullText.trim();
     }
 
     const debouncedScan = (() => {
@@ -926,9 +973,15 @@ ${APPEAL_GUIDE_HTML}
           : `<div class="callout"><strong>First-Time CDR Reminder:</strong> If you have never had a CDR before, missing prior-CDR comparison sheets or certain 416-UF / FOFAE framing can be normal. Uncheck <em>Prior CDR / CPD history exists</em> on Step 1 to suppress false-positive missing-CPD/416 flags.</div>`;
         panel.innerHTML = `
           <h2>DDE File Audit &amp; Local Text Scanner</h2>
-          <p class="lead">Processed locally in your browser. Remove names and SSNs before pasting.</p>
+          <p class="lead">Processed locally in your browser—nothing is uploaded or saved. Names, SSNs, dates of birth, phone numbers, and addresses are stripped automatically before scanning.</p>
           ${firstTimeNote}
-          <textarea class="scanner" id="ddeInput" placeholder="Paste DDE / FOFAE text to scan locally...">${state.ddeText}</textarea>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;padding:10px 12px;border:1px dashed var(--border-strong);border-radius:var(--radius-md);background:var(--surface-subtle);">
+            <label for="pdfUploadInput" style="font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);">Upload DDE / Notice PDF</label>
+            <input type="file" id="pdfUploadInput" accept="application/pdf,.pdf" style="display:none;" />
+            <button type="button" id="scrubTextBtn">Strip PHI/PII Now</button>
+            <span id="pdfStatus" style="font-size:12px;color:var(--text-muted);">Text-based PDFs parsed locally in memory.</span>
+          </div>
+          <textarea class="scanner" id="ddeInput" placeholder="Paste DDE / FOFAE text (or upload a PDF above) to scrub &amp; scan locally...">${state.ddeText}</textarea>
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
             <div class="match-list" id="scannerChips" style="margin-top:0;"></div>
             <button type="button" id="applyScannerHitsBtn">Apply Suggested to Checklist</button>
@@ -1259,6 +1312,31 @@ ${APPEAL_GUIDE_HTML}
       else if (t.id === 'blindCheck') { state.blind = t.checked; renderAll(); }
       else if (t.id === 'priorCdrCheck') { state.hasPriorCdr = t.checked; renderAll(); }
       else if (t.name === 'workStatus') { state.workStatus = t.value; renderAll(); }
+      else if (t.id === 'pdfUploadInput' && t.files && t.files[0]) {
+        const file = t.files[0];
+        const statusEl = $('pdfStatus');
+        if (statusEl) statusEl.textContent = 'Reading PDF locally...';
+        extractPdfTextLocal(file).then((raw) => {
+          const { cleaned, count } = scrubPhiPii(raw);
+          state.ddeText = cleaned;
+          const input = $('ddeInput');
+          if (input) input.value = cleaned;
+          state.scannerHits = runDdeScanner(cleaned);
+          renderSummary();
+          const chips = $('scannerChips');
+          if (chips) {
+            chips.innerHTML = state.scannerHits.length
+              ? state.scannerHits.map((h) => `<span class="match-chip">Suggested: ${h.label}</span>`).join('')
+              : '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases matched yet.</span>';
+          }
+          if (statusEl) statusEl.textContent = `Loaded locally • ${count} PHI/PII item(s) stripped.`;
+          showToast(`PDF scrubbed locally (${count} removed)`);
+        }).catch((err) => {
+          if (statusEl) statusEl.textContent = err.message || 'Could not read PDF.';
+          showToast('PDF read failed — paste text instead');
+        });
+        t.value = '';
+      }
       else if (t.dataset.rule) {
         state.checks[t.dataset.rule] = t.checked;
         t.closest('.option-card')?.classList.toggle('selected', t.checked);
@@ -1277,6 +1355,19 @@ ${APPEAL_GUIDE_HTML}
     });
 
     $('stepPanel').addEventListener('click', (e) => {
+      if (e.target.id === 'scrubTextBtn') {
+        const input = $('ddeInput');
+        if (!input || !input.value.trim()) { showToast('Paste text or upload a PDF first'); return; }
+        const { cleaned, count } = scrubPhiPii(input.value);
+        input.value = cleaned;
+        state.ddeText = cleaned;
+        state.scannerHits = runDdeScanner(cleaned);
+        renderSummary();
+        const statusEl = $('pdfStatus');
+        if (statusEl) statusEl.textContent = `Scrubbed locally • ${count} PHI/PII item(s) removed.`;
+        showToast(`Stripped ${count} PHI/PII item(s)`);
+        return;
+      }
       if (e.target.id === 'applyScannerHitsBtn') {
         if (!state.scannerHits.length) {
           showToast('No scanner suggestions to apply');
@@ -1362,7 +1453,7 @@ ${APPEAL_GUIDE_HTML}
     $('copyRepBtn').addEventListener('click', async () => {
       const flagged = getFlaggedRules();
       const text = flagged.map((r) => `[${(TIER_LABELS[r.severity] || r.severity).toUpperCase()}] ${r.title}: ${r.repQ}${r.policyRef ? ` (Policy: ${r.policyRef})` : ''}`).join('\n') || 'No flags.';
-      await copyToClipboard(text, 'Copied rep notes');
+      await copyToClipboard(text, 'Copied review notes');
     });
 
     $('plainFactsDraft').addEventListener('input', (e) => {

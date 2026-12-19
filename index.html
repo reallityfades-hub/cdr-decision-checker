@@ -566,13 +566,13 @@
         id: 'boilerplate_mi',
         step: 3,
         section: 'MIRS',
-        title: 'Boilerplate "medical improvement occurred" without proof',
-        severity: 'check',
+        title: 'Sparse or boilerplate medical improvement (no FOFAE reasoning)',
+        severity: 'verify',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireCessation: true,
         policyRef: '20 CFR 404.1594(c)(1) / 416.994(b)(2)(i) • POMS DI 28005.015 (Medical Improvement)',
-        repQ: 'Check FOFAE for specific objective clinical/lab changes supporting MI.',
-        plainFact: 'The notice stated I improved without pointing to specific updated tests or exam results.'
+        repQ: 'Check whether FOFAE states any concrete clinical, lab, or exam basis for MI—not just a bare conclusion or missing reasoning.',
+        plainFact: 'My file or notice stated medical improvement without giving specific exam, test, or clinical reasoning to back it up.'
       },
       {
         id: 'bad_exception',
@@ -639,7 +639,7 @@
     // Compiled single-pass scanner patterns (case-insensitive, negation-aware)
     const SCAN_PATTERNS = [
       { key: 'missing_cpd_compare', label: 'CPD comparison gap', re: /\b(no\s+(prior\s+)?cpd|missing\s+comparison|fail(ed)?\s+to\s+compare)\b/i },
-      { key: 'boilerplate_mi', label: 'Unbacked MI claim', re: /\b(medical\s+improvement\s+occurred|mi\s+established)\b/i },
+      { key: 'boilerplate_mi', label: 'Sparse / unbacked MI', re: /\b(medical\s+improvement\s+occurred|mi\s+established|mi\s+without\s+(basis|reason|support)|no\s+fofae\s+(reason|rationale|basis))\b/i },
       { key: 'bad_exception', label: 'Exception / CE reference', re: /\b(failure\s+to\s+cooperate|whereabouts\s+unknown|group\s+(i|ii)|exception)\b/i },
       { key: 'missing_dde_cpd', label: '416-UF / DDE gap', re: /\b(416-?uf|fofae|reconstruct(ed|ion)?)\b/i }
     ];
@@ -709,10 +709,22 @@
 
     const NEGATION_PREFIX_RE = /\b(?:no|not|without|never)\s+(?:any\s+)?$/i;
 
+    const CLINICAL_BASIS_RE = /\b(exam|examination|imaging|mri|ct|x-?ray|lab|labs|laboratory|spirometry|pulmonary|range\s+of\s+motion|rom|neurologic|psychiatric|mse|mental\s+status|gait|strength|ed|hospital|treatment\s+note|progress\s+note)\b/i;
+
+    function isSparseFofae(normalized) {
+      const mentionsMiOrFofae = /\b(fofae|medical\s+improvement|\bmi\b|cessation|dde)\b/i.test(normalized);
+      if (!mentionsMiOrFofae) return false;
+      const wordCount = normalized.split(/\s+/).filter(Boolean).length;
+      const hasClinicalBasis = CLINICAL_BASIS_RE.test(normalized);
+      // Flag if text mentions MI/FOFAE/DDE, is short or lacks clinical/exam/lab reasoning
+      return (wordCount < 45 && !hasClinicalBasis) || (!hasClinicalBasis && /\b(fofae|medical\s+improvement|\bmi\b)\b/i.test(normalized));
+    }
+
     function scanTextWithPriorCdr(rawText, hasPriorCdr) {
       const normalized = (rawText || '').replace(/\s+/g, ' ').trim();
       const hits = [];
       if (!normalized) return hits;
+      const seen = new Set();
       for (const p of SCAN_PATTERNS) {
         const m = p.re.exec(normalized);
         if (!m) continue;
@@ -720,6 +732,10 @@
         if (NEGATION_PREFIX_RE.test(prefix)) continue;
         if (p.key === 'missing_dde_cpd' && !hasPriorCdr) continue;
         hits.push(p);
+        seen.add(p.key);
+      }
+      if (!seen.has('boilerplate_mi') && isSparseFofae(normalized)) {
+        hits.push({ key: 'boilerplate_mi', label: 'Sparse FOFAE (no clinical reasoning)', re: null });
       }
       return hits;
     }
@@ -768,14 +784,21 @@
       return (val) => {
         clearTimeout(timer);
         timer = setTimeout(() => {
-          state.ddeText = val;
-          state.scannerHits = runDdeScanner(val);
+          const { cleaned, count } = scrubPhiPii(val);
+          if (count > 0 && cleaned !== val) {
+            const input = $('ddeInput');
+            if (input) input.value = cleaned;
+            const statusEl = $('pdfStatus');
+            if (statusEl) statusEl.textContent = `Auto-scrubbed locally • ${count} PHI/PII item(s) removed.`;
+          }
+          state.ddeText = cleaned;
+          state.scannerHits = runDdeScanner(cleaned);
           renderSummary();
           const chips = $('scannerChips');
           if (chips) {
             chips.innerHTML = state.scannerHits.length
               ? state.scannerHits.map((h) => `<span class="match-chip">Suggested: ${h.label}</span>`).join('')
-              : '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases matched yet.</span>';
+              : '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases or sparse-FOFAE gaps detected yet.</span>';
           }
         }, 180);
       };
@@ -978,7 +1001,6 @@ ${APPEAL_GUIDE_HTML}
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;padding:10px 12px;border:1px dashed var(--border-strong);border-radius:var(--radius-md);background:var(--surface-subtle);">
             <label for="pdfUploadInput" style="font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);">Upload DDE / Notice PDF</label>
             <input type="file" id="pdfUploadInput" accept="application/pdf,.pdf" style="display:none;" />
-            <button type="button" id="scrubTextBtn">Strip PHI/PII Now</button>
             <span id="pdfStatus" style="font-size:12px;color:var(--text-muted);">Text-based PDFs parsed locally in memory.</span>
           </div>
           <textarea class="scanner" id="ddeInput" placeholder="Paste DDE / FOFAE text (or upload a PDF above) to scrub &amp; scan locally...">${state.ddeText}</textarea>
@@ -1355,19 +1377,6 @@ ${APPEAL_GUIDE_HTML}
     });
 
     $('stepPanel').addEventListener('click', (e) => {
-      if (e.target.id === 'scrubTextBtn') {
-        const input = $('ddeInput');
-        if (!input || !input.value.trim()) { showToast('Paste text or upload a PDF first'); return; }
-        const { cleaned, count } = scrubPhiPii(input.value);
-        input.value = cleaned;
-        state.ddeText = cleaned;
-        state.scannerHits = runDdeScanner(cleaned);
-        renderSummary();
-        const statusEl = $('pdfStatus');
-        if (statusEl) statusEl.textContent = `Scrubbed locally • ${count} PHI/PII item(s) removed.`;
-        showToast(`Stripped ${count} PHI/PII item(s)`);
-        return;
-      }
       if (e.target.id === 'applyScannerHitsBtn') {
         if (!state.scannerHits.length) {
           showToast('No scanner suggestions to apply');

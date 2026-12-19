@@ -571,7 +571,7 @@
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireCessation: true,
         policyRef: '20 CFR 404.1594(c)(1) / 416.994(b)(2)(i) • POMS DI 28005.015 (Medical Improvement)',
-        repQ: 'Check whether FOFAE states any concrete clinical, lab, or exam basis for MI—not just a bare conclusion or missing reasoning.',
+        repQ: 'Check two things: (1) whether FOFAE states a concrete clinical, lab, or exam basis for MI, and (2) whether that change is tied to the ability to work.',
         plainFact: 'My file or notice stated medical improvement without giving specific exam, test, or clinical reasoning to back it up.'
       },
       {
@@ -1001,7 +1001,7 @@ ${APPEAL_GUIDE_HTML}
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;padding:10px 12px;border:1px dashed var(--border-strong);border-radius:var(--radius-md);background:var(--surface-subtle);">
             <label for="pdfUploadInput" style="font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);">Upload DDE / Notice PDF</label>
             <input type="file" id="pdfUploadInput" accept="application/pdf,.pdf" style="display:none;" />
-            <span id="pdfStatus" style="font-size:12px;color:var(--text-muted);">Text-based PDFs parsed locally in memory.</span>
+            <span id="pdfStatus" style="font-size:12px;color:var(--text-muted);">Text-based PDFs parsed locally in memory (scanned/image-only PDFs need pasted text).</span>
           </div>
           <textarea class="scanner" id="ddeInput" placeholder="Paste DDE / FOFAE text (or upload a PDF above) to scrub &amp; scan locally...">${state.ddeText}</textarea>
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
@@ -1216,6 +1216,36 @@ ${APPEAL_GUIDE_HTML}
         ddeText: 'Missing 416-UF sign-off in FOFAE.',
         notes: '',
         expectMinFlags: 0
+      },
+      {
+        id: 'tc_soj_violation',
+        name: 'Substitution of Judgment (SOJ) — Re-judged Old Evidence',
+        desc: 'Confirms soj_violation surfaces under Verify First on a cessation.',
+        year: '2027',
+        track: 'SSDI',
+        outcome: 'cessation',
+        blind: false,
+        hasPriorCdr: true,
+        workStatus: 'none',
+        checks: { soj_violation: true },
+        ddeText: '',
+        notes: '',
+        expectMinFlags: 1
+      },
+      {
+        id: 'tc_sparse_fofae',
+        name: 'Sparse FOFAE — No Clinical Reasoning Heuristic',
+        desc: 'Confirms short/reasoning-free FOFAE text auto-triggers boilerplate_mi.',
+        year: '2027',
+        track: 'SSI_ADULT',
+        outcome: 'cessation',
+        blind: false,
+        hasPriorCdr: true,
+        workStatus: 'none',
+        checks: {},
+        ddeText: 'FOFAE states medical improvement occurred. Benefits ceased.',
+        notes: '',
+        expectMinFlags: 1
       }
     ];
 

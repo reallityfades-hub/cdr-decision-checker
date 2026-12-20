@@ -1256,7 +1256,7 @@ ${APPEAL_GUIDE_HTML}
         hasPriorCdr: true,
         workStatus: 'none',
         checks: {},
-        ddeText: 'FOFAE states medical improvement occurred. Benefits ceased.',
+        ddeText: 'FOFAE summary only; cessation finalized with no exam or lab basis cited.',
         notes: '',
         expectMinFlags: 1
       }
@@ -1272,6 +1272,9 @@ ${APPEAL_GUIDE_HTML}
       state.checks = { ...tc.checks };
       state.ddeText = tc.ddeText;
       state.scannerHits = runDdeScanner(tc.ddeText);
+      for (const h of state.scannerHits) {
+        state.checks[h.key] = true;
+      }
       state.notes = tc.notes;
       DRAFT_STATE.customText = null;
       state.step = 5;

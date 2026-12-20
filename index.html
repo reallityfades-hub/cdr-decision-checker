@@ -713,42 +713,97 @@
     const COMPARATIVE_CUE_RE = /\b(compared\s+(to|with)|prior\s+cpd|decrease\s+in\s+severity|improved\s+from|baseline|since\s+\d{4}|cpd\s+vs|side[-\s]by[-\s]side)\b/i;
     const ADMIN_EXCEPTION_ONLY_RE = /\b(failure\s+to\s+cooperate|whereabouts\s+unknown|missed\s+ce|failed\s+to\s+attend)\b/i;
 
-    function getSparseFofaeHit(normalized) {
+    const SECTION_HEADERS = [
+      { key: 'fofae', label: 'FOFAE / Rationale', re: /^(?:fofae|findings\s+of\s+fact|medical\s+improvement\s+summary|rationale)\b[:\-]?/i },
+      { key: 'cpd', label: 'CPD / Prior Allowance', re: /^(?:cpd|comparison\s+point\s+decision|prior\s+allowance|prior\s+cpd)\b[:\-]?/i },
+      { key: 'current', label: 'Current Exams / Evidence', re: /^(?:current\s+(?:exam|exams|evidence|medical|findings)|recent\s+(?:exam|evidence)|rfc|mrfc)\b[:\-]?/i },
+      { key: 'exceptions', label: 'Exceptions / Administrative', re: /^(?:exceptions?|administrative|failure\s+to\s+cooperate|whereabouts|missed\s+ce|notice\s*\/\s*remarks)\b[:\-]?/i }
+    ];
+
+    function splitIntoSections(rawText) {
+      const sections = { fofae: [], cpd: [], current: [], exceptions: [], general: [] };
+      const lines = (rawText || '').split(/\r?\n/);
+      let active = 'general';
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+        const matched = SECTION_HEADERS.find((h) => h.re.test(line));
+        if (matched) {
+          active = matched.key;
+        }
+        sections[active].push(line);
+      }
+      return Object.fromEntries(
+        Object.entries(sections).map(([k, arr]) => [k, arr.join(' ').replace(/\s+/g, ' ').trim()])
+      );
+    }
+
+    function getSparseFofaeHit(normalized, sourceLabel) {
       const mentionsMiOrFofae = /\b(fofae|medical\s+improvement|\bmi\b|cessation|dde)\b/i.test(normalized);
       if (!mentionsMiOrFofae) return null;
       const explicitMi = /\b(fofae|medical\s+improvement|\bmi\b)\b/i.test(normalized);
-      // Avoid stacking a sparse-MI nudge onto pure administrative exception excerpts
       if (ADMIN_EXCEPTION_ONLY_RE.test(normalized) && !explicitMi) return null;
       const wordCount = normalized.split(/\s+/).filter(Boolean).length;
       const hasClinicalBasis = CLINICAL_BASIS_RE.test(normalized);
       const hasComparison = COMPARATIVE_CUE_RE.test(normalized);
       if (hasClinicalBasis && hasComparison) return null;
+      const where = sourceLabel ? ` (in ${sourceLabel})` : '';
       if (wordCount < 45 && !hasClinicalBasis) {
-        return { key: 'boilerplate_mi', label: 'Short excerpt — paste more or verify FOFAE MI basis', re: null };
+        return { key: 'boilerplate_mi', label: `Short excerpt — paste more or verify FOFAE MI basis${where}`, re: null };
       }
       if (!hasClinicalBasis && explicitMi) {
-        return { key: 'boilerplate_mi', label: 'Sparse FOFAE (MI stated, no clinical/exam details)', re: null };
+        return { key: 'boilerplate_mi', label: `Sparse FOFAE (MI stated, no clinical/exam details)${where}`, re: null };
       }
       return null;
     }
 
     function scanTextWithPriorCdr(rawText, hasPriorCdr) {
-      const normalized = (rawText || '').replace(/\s+/g, ' ').trim();
+      const sections = splitIntoSections(rawText);
+      const hasHeadings = Boolean(sections.fofae || sections.cpd || sections.current || sections.exceptions);
       const hits = [];
-      if (!normalized) return hits;
       const seen = new Set();
-      for (const p of SCAN_PATTERNS) {
-        const m = p.re.exec(normalized);
-        if (!m) continue;
-        const prefix = normalized.slice(Math.max(0, m.index - 24), m.index);
-        if (NEGATION_PREFIX_RE.test(prefix)) continue;
-        if (p.key === 'missing_dde_cpd' && !hasPriorCdr) continue;
-        hits.push(p);
-        seen.add(p.key);
-      }
-      if (!seen.has('boilerplate_mi')) {
-        const sparseHit = getSparseFofaeHit(normalized);
-        if (sparseHit) hits.push(sparseHit);
+
+      const sectionLabel = (k) => (SECTION_HEADERS.find((h) => h.key === k) || {}).label || 'General Text';
+
+      const scanBlock = (key, text, allowedRuleKeys) => {
+        if (!text) return;
+        const where = hasHeadings ? ` (in ${sectionLabel(key)})` : '';
+        for (const p of SCAN_PATTERNS) {
+          if (allowedRuleKeys && !allowedRuleKeys.has(p.key)) continue;
+          if (seen.has(p.key)) continue;
+          const m = p.re.exec(text);
+          if (!m) continue;
+          const prefix = text.slice(Math.max(0, m.index - 24), m.index);
+          if (NEGATION_PREFIX_RE.test(prefix)) continue;
+          if (p.key === 'missing_dde_cpd' && !hasPriorCdr) continue;
+          hits.push({ key: p.key, label: `${p.label}${where}`, re: p.re });
+          seen.add(p.key);
+        }
+      };
+
+      if (hasHeadings) {
+        // Scope rules to their home sections first
+        scanBlock('fofae', sections.fofae, new Set(['boilerplate_mi', 'missing_cpd_compare', 'missing_dde_cpd']));
+        scanBlock('cpd', sections.cpd, new Set(['missing_cpd_compare', 'missing_dde_cpd']));
+        scanBlock('exceptions', sections.exceptions, new Set(['bad_exception']));
+        // Fall back to general text for any unlabeled lines
+        scanBlock('general', sections.general, null);
+
+        if (!seen.has('boilerplate_mi')) {
+          const targetText = sections.fofae || sections.current || sections.general;
+          const targetLabel = sections.fofae ? 'FOFAE / Rationale' : (sections.current ? 'Current Exams / Evidence' : 'General Text');
+          const sparseHit = getSparseFofaeHit(targetText, targetLabel);
+          if (sparseHit) hits.push(sparseHit);
+        }
+      } else {
+        // Unheaded snippet fallback: run full-text scan just like before
+        const normalized = sections.general;
+        if (!normalized) return hits;
+        scanBlock('general', normalized, null);
+        if (!seen.has('boilerplate_mi')) {
+          const sparseHit = getSparseFofaeHit(normalized, '');
+          if (sparseHit) hits.push(sparseHit);
+        }
       }
       return hits;
     }
